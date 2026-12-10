@@ -10,6 +10,27 @@
 #include <string.h>
 
 static uint32_t screen[160 * 144];
+static uint8_t transcript[256], shift;
+static unsigned bits, transmitted;
+
+static void serial_bit(GB_gameboy_t *gb, bool bit)
+{
+    (void)gb;
+    shift = (uint8_t)((shift << 1) | bit);
+    if (++bits == 8) {
+        if (transmitted < sizeof(transcript))
+            transcript[transmitted] = shift;
+        ++transmitted;
+        bits = 0;
+    }
+}
+
+static bool serial_idle(GB_gameboy_t *gb)
+{
+    (void)gb;
+    return true;
+}
+
 
 static uint32_t grayscale(GB_gameboy_t *gb, uint8_t red, uint8_t green, uint8_t blue)
 {
@@ -49,6 +70,8 @@ int main(int argc, char **argv)
     GB_set_color_correction_mode(gb, GB_COLOR_CORRECTION_DISABLED);
     GB_set_rgb_encode_callback(gb, grayscale);
     GB_set_pixels_output(gb, screen);
+    GB_set_serial_transfer_bit_start_callback(gb, serial_bit);
+    GB_set_serial_transfer_bit_end_callback(gb, serial_idle);
     GB_set_turbo_mode(gb, true, true);
     if (GB_load_rom(gb, argv[2]) || GB_load_boot_rom(gb, argv[3]))
         return 2;
@@ -74,7 +97,9 @@ int main(int argc, char **argv)
     for (unsigned i = 0; i < sizeof(pixels); ++i)
         pixels[i] = (uint8_t)screen[i];
     bool ok = output(argv[4], ".bin", ram, sizeof(ram)) &&
-              output(argv[4], ".pix", pixels, sizeof(pixels)) && ram[0] == 0xa5;
+              output(argv[4], ".pix", pixels, sizeof(pixels)) &&
+              !bits && transmitted <= sizeof(transcript) &&
+              output(argv[4], ".serial", transcript, transmitted) && ram[0] == 0xa5;
     GB_free(gb);
     free(gb);
     return ok ? 0 : 4;

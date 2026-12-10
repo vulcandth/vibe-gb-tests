@@ -1,8 +1,8 @@
-"""Build the survey's original 5-by-7 glyphs as double-size Game Boy tiles."""
+"""Build the shared 5-by-7 glyphs as double-size Game Boy tiles."""
 import sys
 from pathlib import Path
 
-# The index matches the ASCII conversion in src/display.asm.
+# The index matches the ASCII conversion in lib/text.asm.
 GLYPHS = {
     " ": "00 00 00 00 00 00 00",
     "0": "0E 11 13 15 19 11 0E", "1": "04 0C 04 04 04 04 0E",

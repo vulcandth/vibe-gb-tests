@@ -1,35 +1,29 @@
-# Game Boy hardware tests
+# vibe-gb-tests
 
-Small RGBDS test cartridges for measuring what retail consoles do. The first cartridge, **OAM DMA Survey 01**, measures what happens when the LCD tries to draw sprites while the CPU transfers a new sprite list. It runs in Game Boy Color mode on a Game Boy Color or Game Boy Advance.
+RGBDS test cartridges for measuring Game Boy hardware and checking emulators against retail consoles. Each test has its own flashable ROM, hardware observations, expected outputs and reproduction instructions.
 
-## Run on a console
-
-1. Flash **[oam-dma-survey-v1.gbc](dist/oam-dma-survey-v1.gbc)** to the MBC3000 using the profile you normally use for that cart. Enable verify-after-write if your programmer supports it. The image is 32 KiB, uses the two fixed ROM banks, and requires no save RAM, RTC or Pokémon ROM. [Image checksum](dist/SHA256SUMS)
-2. Cold boot the GBC. After the logo, leave it on **RUNNING** for about seven seconds. The final **DMA 01** screen stays up indefinitely. Photograph the screen or copy the four characters beside each of **SCAN**, **NEXT**, and **TOP**, including leading zeroes.
-3. Power off, move the same cartridge to the GBA, and repeat. Label the photos with the console used. If either screen says **CHECK**, photograph it with its flag and control values. If it stays on **RUNNING** for 30 seconds, report that and which console it happened on.
-
-The three readings appear in black on white. The IPS panel and an original reflective display can supply the same evidence. One flash covers both consoles. Console model numbers are helpful if convenient.
-
-| Console | SCAN | NEXT | TOP |
+| Test | Run on | What it measures | Download |
 | --- | --- | --- | --- |
-| Game Boy Color | | | |
-| Game Boy Advance | | | |
+| [OAM DMA Survey](roms/oam-dma-survey/) | Game Boy Color and Game Boy Advance in CGB mode | Sprite-search and drawing timing when a transfer to sprite memory overlaps rendering | [v2 verdict ROM](dist/oam-dma-survey-v2.gbc) · [v1 measurement ROM](dist/oam-dma-survey-v1.gbc) |
 
-After **DMA 01**, press Right for the first **POINT**. Right and Left step through all 24 points (hexadecimal 00–17), and B returns to the summary. Each point shows the three underlying measurements. A summary photo is enough for an initial report.
+## Run and report a result
 
-## What the readings mean
+Choose a test from the table and follow its guide. Record the ROM version, console revision if known, and the reported values. Each guide explains the display, serial output, controls and evidence behind its expectations. The distributed images have [SHA-256 checksums](dist/SHA256SUMS).
 
-Each reading summarizes 24 different start times for the sprite-memory transfer. **SCAN** moves the start across the sprite search for an ordinary scanline. **NEXT** starts earlier, while drawing the previous line, and measures the following line. **TOP** moves the start across the frame boundary and measures the first visible line after rendering a known sprite list on the preceding frame’s last visible line.
+## Build the suite
 
-The ROM times the LCD controller’s transition from pixel transfer to horizontal blanking. Fetching sprites can delay that transition, giving the CPU a way to measure activity that would otherwise appear as a fleeting handful of pixels. A hardware result can support or challenge a timing model. The game’s precise sprite colors, individual pixels, and the internal reason for a timing difference require separate evidence. The motivation was the top-edge and following-line discrepancies in Pokémon Gold. [vibeEmu investigation](https://github.com/vulcandth/vibeEmu/pull/470)
-
-## Build and validate
-
-From a clean checkout, run the following with RGBDS 1.0.4, Make and Python 3. The release check also uses `cmp` and `sha256sum`.
+Install RGBDS 1.0.4, GNU Make and Python 3. Run these commands at the repository root.
 
 ```sh
-make
+make -j
 make verify-release
 ```
 
-The build produces `build/oam-dma-survey.gbc`, a linker map and a debugger symbol file. The release check compares the rebuilt image byte for byte with the flashable copy, checks the cartridge header and verifies both Game Boy checksums. The font generator uses Python’s standard library. [Assembly sources](src/) · [RGBDS](https://rgbds.gbdev.io/) · [Measurement protocol](docs/protocol.md) · [Emulator results and reproduction](docs/validation.md)
+The default target builds all registered cartridges into `build/`, together with linker maps and debugger symbols. Individual images can also be built directly, for example `make build/oam-dma-survey-v2.gbc`. The release check runs each cartridge's checks, compares each build with its flash image and verifies the distribution checksums.
+
+## Add a test
+
+1. Create `roms/<test>/` with an RGBDS entry point, a README and a `rom.mk`. GNU Make discovers that file automatically. Register the image names in `ROMS`, set the object target's `SOURCE`, declare any generated assets as prerequisites, and set the image target's `HEADER` flags. Add a validation target to `CHECKS`. The [survey build file](roms/oam-dma-survey/rom.mk) shows how two versions share one source.
+2. Keep the experiment, hardware expectations and test-specific validators together. Shared assembly in [lib](lib/) provides link output, hexadecimal and text rendering, and CRC-16. Include just the routines used by the cartridge. RGBDS records source and asset dependencies during assembly.
+3. Document the setup, measured hardware revisions and output format. Supply example screenshots and an externally observable verdict where the measurements support one. Keep unmeasured configurations distinguishable in the documentation.
+4. Add the release image to `dist/`, append its SHA-256 to `dist/SHA256SUMS`, run `make verify-release`, and add the test to the table above. Keep earlier images identifiable so existing hardware reports remain reproducible.
