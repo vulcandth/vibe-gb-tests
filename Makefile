@@ -5,7 +5,7 @@ RGBFIX ?= rgbfix
 PYTHON ?= python3
 
 # Each cartridge registers its images, assembly entry point and header flags.
-include $(sort $(wildcard roms/*/rom.mk))
+include $(sort $(wildcard roms/*/*/rom.mk))
 images := $(addprefix build/,$(ROMS))
 
 .PHONY: all check verify-release

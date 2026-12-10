@@ -4,14 +4,14 @@ import sys
 from pathlib import Path
 
 
-def check(path):
+def check(path, title):
     rom = path.read_bytes()
     if len(rom) != 32768:
         raise ValueError("expected exactly 32 KiB")
     logo = rom[0x104:0x134]
     if hashlib.sha256(logo).hexdigest() != "daf4cabdc852baa0291849203f0b41fd0b4ecd58e0d7aff4a509f5de4d7f9a2e":
         raise ValueError("boot logo mismatch")
-    if rom[0x134:0x143].rstrip(b"\0") != b"OAM DMA SURVEY":
+    if rom[0x134:0x143].rstrip(b"\0") != title.encode("ascii"):
         raise ValueError("unexpected cartridge title")
     if rom[0x143] != 0xc0 or any(rom[0x147:0x14a]):
         raise ValueError("expected CGB-only, ROM-only, 32 KiB, no external RAM")
@@ -23,4 +23,4 @@ def check(path):
 
 
 if __name__ == "__main__":
-    check(Path(sys.argv[1]))
+    check(Path(sys.argv[1]), sys.argv[2])

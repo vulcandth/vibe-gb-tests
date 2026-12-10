@@ -10,7 +10,7 @@
 #include <string.h>
 
 static uint32_t screen[160 * 144];
-static uint8_t transcript[256], shift;
+static uint8_t transcript[512], shift;
 static unsigned bits, transmitted;
 
 static void serial_bit(GB_gameboy_t *gb, bool bit)

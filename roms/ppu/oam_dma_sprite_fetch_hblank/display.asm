@@ -85,11 +85,14 @@ Finish:
     ENDR
 IF DEF(HARDWARE_VERDICT)
     call CheckVerdict
-    call SendReport
 ENDC
+    call SendReport
     call DrawPage
     ld a,$a5
     ld [wDone],a
+IF DEF(HARDWARE_VERDICT)
+    ret
+ELSE
 ; A frozen report is the default. Right/left reveal the raw trials;
 ; the B button returns to the signatures. No data ever goes to the cart.
 .keys:
@@ -148,6 +151,8 @@ ReadPad:
     ldh a,[$ff00]
     cpl
     ret
+
+ENDC
 
 DrawPage:
     call WaitVBlank
@@ -260,7 +265,7 @@ ENDC
     ldh [rLCDC],a
     ret
 
-Title: db "DMA 01",0
+Title: db "MEASURE",0
 Measuring: db "RUNNING",0
 Point: db "POINT ",0
 Check: db "CHECK",0
@@ -275,5 +280,6 @@ Font: INCBIN "build/font.bin"
 FontEnd:
 
 IF DEF(HARDWARE_VERDICT)
-INCLUDE "roms/oam-dma-survey/verdict.asm"
+INCLUDE "roms/ppu/oam_dma_sprite_fetch_hblank/verdict.asm"
 ENDC
+INCLUDE "roms/ppu/oam_dma_sprite_fetch_hblank/report.asm"
