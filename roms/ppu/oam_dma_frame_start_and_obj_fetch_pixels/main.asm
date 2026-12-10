@@ -100,6 +100,12 @@ Start:
     ld a,e
     ld [wCodes+3],a
     call Report
+IF DEF(HARDWARE_VERDICT)
+    ; Keep drawing the actual DMA trial. The CPU can verify STAT timing,
+    ; while a person or a framebuffer comparator verifies the pixels.
+    ld a,3
+    ld [wPage],a
+ENDC
     ld a,8
     ld [wPhase],a
     call Draw
@@ -107,6 +113,10 @@ Start:
     ld [wDone],a
 .loop:
     call VBlank
+IF DEF(HARDWARE_VERDICT)
+    call WordFrame
+    jr .loop
+ELSE
     call Keys
     ld a,[wPage]
     and a
@@ -126,6 +136,7 @@ Start:
 .word:
     call WordFrame
     jr .loop
+ENDC
 
 VBlank:
     ldh a,[LY]

@@ -272,7 +272,17 @@ Draw:
 .title:
     call Text
     ld hl,MAP+15*32+1
+IF DEF(HARDWARE_VERDICT)
+    push hl
+    call TimingMatches
+    pop hl
+    ld de,TimeFail
+    jr nz,.footer
+    ld de,TimePass
+.footer:
+ELSE
     ld de,Stripe
+ENDC
     call Text
 .on:
     ld a,$93
@@ -290,7 +300,12 @@ Phase: db "PHASE ",0
 Time: db "TIME ",0
 Word: db "WORD DMA",0
 Control: db "WORD CTRL",0
+IF DEF(HARDWARE_VERDICT)
+TimePass: db "TIME PASS",0
+TimeFail: db "TIME FAIL",0
+ELSE
 Stripe: db "BARS",0
+ENDC
 Running: db "RUNNING",0
 
 INCLUDE "lib/text.asm"
