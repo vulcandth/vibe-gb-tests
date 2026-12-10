@@ -25,6 +25,16 @@ The same MBC3000 ran SLOT 01 v1 on four retail consoles. The GBA summary was pho
 
 The center indicators and scene checksums match vibeEmu on all four units. The evidence consists of the summary readings. The individual phase masks and strobe indices in the emulator transcripts were not collected from the consoles. These measurements support selecting the isolated sprite at each of the three Gold launch timings.
 
+## Verification cartridge
+
+[Download the SLOT 01 verifier for CGB B/C/D and GBA](../../../dist/oam_dma_release_sprite_selection_verify-v1-cgbBCD-agb.gbc). Cold boot and wait for the verdict. It runs the same calibration and 180 overlap trials as the measurement cartridge. A pass requires valid calibration, the center result Y in each of A/B/C, and each scene's measured CRC `4F49`. The individual strobe indices and mask bytes are available for inspection. Acceptance uses the summary values collected on the consoles.
+
+The internal link clock sends exactly one ASCII line, `PASS SLOT` or `FAIL SLOT`, followed by LF. The LCD then displays that verdict and the three actual scene results. C200 becomes A5 once the display is prepared. Allow a complete frame for screenshot comparison. The verification display stays on its result. Use the measurement ROM for the six detail pages and the full serial transcript.
+
+| Retail-profile pass | Example failure (SameBoy 1.0.2) |
+| --- | --- |
+| ![PASS SLOT with all three scenes Y 4F49](reference/verify-pass.png) | ![FAIL SLOT with all three scenes N 0F66](reference/verify-fail.png) |
+
 ## Comparison with the Game Boy Player recording
 
 The recording shows the sprite in all three Gold scenes. An earlier comparison picked the next video frame in each case, where the disputed positions show background. To align each scene independently, we excluded the upper 16 LCD rows and used only positions whose colors changed between the target sample and an immediate neighbor. We tried eleven video frames, then ran the reverse comparison against eleven game samples. Both searches selected the pairs below. The recording later shows game sample 602,536 across two video frames (722,603 and 722,604), so a single fixed offset does not describe the entire sequence. [Console recording around the three scenes](https://www.youtube.com/watch?v=Nj45jxkjSYs&t=12041s)

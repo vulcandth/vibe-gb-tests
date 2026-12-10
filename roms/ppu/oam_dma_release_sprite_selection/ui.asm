@@ -74,6 +74,63 @@ ClearMap:
     ret
 
 ; Serial and detail pages use the same order: scene, tail, slot, target.
+IF DEF(SLOT_VERIFIER)
+; Retail evidence covers the displayed Y and checksum of each scene.
+; A calibration fault invalidates all three. The individual masks and
+; strobe indices have no independently measured acceptance values.
+Verdict:
+    ld a,[wFault]
+    and a
+    jr nz,.fail
+    ld hl,wMasks
+    ld a,CASES
+.next:
+    push af
+    push hl
+    inc hl
+    inc hl
+    bit 2,[hl] ; hidden target must have reached HBlank
+    jr nz,.badCenter
+    inc hl
+    bit 2,[hl] ; placed target must still be in mode 3
+    jr z,.badCenter
+    pop hl
+    ld b,12
+    call CRC16
+    ld a,d
+    cp $4f
+    jr nz,.badCode
+    ld a,e
+    cp $49
+    jr nz,.badCode
+    pop af
+    dec a
+    jr nz,.next
+    ld de,PassText
+    ret
+.badCenter:
+    pop hl
+.badCode:
+    pop af
+.fail:
+    ld de,FailText
+    ret
+
+Report:
+    call Verdict
+.send:
+    ld a,[de]
+    inc de
+    and a
+    jr z,.end
+    call SendByte
+    jr .send
+.end:
+    ld a,10
+    jp SendByte
+PassText: db "PASS SLOT",0
+FailText: db "FAIL SLOT",0
+ELSE
 Report:
     ld hl,SerialLabel
 .label:
@@ -107,16 +164,23 @@ SendGroup:
     jr nz,SendGroup
     ret
 
+ENDC
+
 Draw:
     call VBlank
     xor a
     ldh [LCDC],a
     call ClearMap
+IF DEF(SLOT_VERIFIER)
+    call Verdict
+    ld hl,MAP+32+1
+ELSE
     ld a,[wPage]
     and a
     jr nz,.detail
     ld hl,MAP+32+1
     ld de,Title
+ENDC
     call Text
     ld a,[wFault]
     and a

@@ -123,6 +123,10 @@ Start:
     call Draw
     ld a,$a5
     ld [wDone],a
+IF DEF(SLOT_VERIFIER)
+.finished:
+    jr .finished
+ELSE
 .loop:
     call VBlank
     ld a,$20
@@ -162,6 +166,8 @@ Start:
     ld [wPage],a
     call Draw
     jr .loop
+
+ENDC
 
 Zero:
     xor a
