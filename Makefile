@@ -5,10 +5,10 @@ RGBFIX ?= rgbfix
 PYTHON ?= python3
 
 # Each cartridge registers its images, assembly entry point and header flags.
-include $(sort $(wildcard roms/*/*/rom.mk))
+include $(sort $(wildcard experiments/*/*/rom.mk))
 images := $(addprefix build/,$(ROMS))
 
-.PHONY: all check verify-release
+.PHONY: all check verify-release clean
 all: $(images)
 
 build:
@@ -34,7 +34,9 @@ build/%.gb: build/%.o
 check: all $(CHECKS)
 
 verify-release: check
-	@set -e; for rom in $(ROMS); do cmp "build/$$rom" "dist/$$rom"; done
-	cd dist && sha256sum -c SHA256SUMS
+	$(PYTHON) tools/package.py
+
+clean:
+	rm -rf build dist
 
 -include $(wildcard build/*.d)

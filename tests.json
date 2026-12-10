@@ -1,0 +1,181 @@
+{
+  "schema_version": 1,
+  "tests": [
+    {
+      "id": "ppu/oam_dma_frame_start_and_obj_fetch_pixels/verify",
+      "role": "verify",
+      "subsystem": "ppu",
+      "tags": [
+        "dma",
+        "oam"
+      ],
+      "revision": 1,
+      "rom": "oam_dma_frame_start_and_obj_fetch_pixels_verify-v1-cgbBCD-agb.gbc",
+      "guide": "experiments/ppu/oam_dma_frame_start_and_obj_fetch_pixels/README.md",
+      "hardware_mode": "CGB",
+      "runnable_models": [
+        "CGB",
+        "GBA"
+      ],
+      "verified_profiles": [
+        "CGB B",
+        "CGB C",
+        "CGB D",
+        "GBA (which.gb CPU AGB 0/A/A E group)"
+      ],
+      "protocol": "ascii-line",
+      "result": "serial-and-framebuffer",
+      "completion": "C300=A5, then two displayed frames",
+      "timeout_seconds": 60,
+      "expected": {
+        "CGB": {
+          "serial": "PASS TIME CGB 4A4A 4A4A 081C 00",
+          "framebuffer": "experiments/ppu/oam_dma_frame_start_and_obj_fetch_pixels/reference/verify-pass-cgb.png"
+        },
+        "GBA": {
+          "serial": "PASS TIME GBA 4A4A 4A4A 081C 00",
+          "framebuffer": "experiments/ppu/oam_dma_frame_start_and_obj_fetch_pixels/reference/verify-pass-gba.png"
+        }
+      }
+    },
+    {
+      "id": "ppu/oam_dma_frame_start_and_obj_fetch_pixels/measure",
+      "role": "measure",
+      "subsystem": "ppu",
+      "tags": [
+        "dma",
+        "oam"
+      ],
+      "revision": 1,
+      "rom": "oam_dma_frame_start_and_obj_fetch_pixels_measure-v1-cgb-agb.gbc",
+      "guide": "experiments/ppu/oam_dma_frame_start_and_obj_fetch_pixels/README.md",
+      "hardware_mode": "CGB",
+      "runnable_models": [
+        "CGB",
+        "GBA"
+      ],
+      "verified_profiles": [],
+      "protocol": "ascii-multiline",
+      "result": "raw-measurement",
+      "completion": "see guide for complete transcript",
+      "timeout_seconds": 60,
+      "expected": null
+    },
+    {
+      "id": "ppu/oam_dma_release_sprite_selection/verify",
+      "role": "verify",
+      "subsystem": "ppu",
+      "tags": [
+        "dma",
+        "oam"
+      ],
+      "revision": 1,
+      "rom": "oam_dma_release_sprite_selection_verify-v1-cgbBCD-agb.gbc",
+      "guide": "experiments/ppu/oam_dma_release_sprite_selection/README.md",
+      "hardware_mode": "CGB",
+      "runnable_models": [
+        "CGB",
+        "GBA"
+      ],
+      "verified_profiles": [
+        "CGB B",
+        "CGB C",
+        "CGB D",
+        "GBA (which.gb CPU AGB 0/A/A E group)"
+      ],
+      "protocol": "ascii-line",
+      "result": "serial",
+      "completion": "C200=A5, then one displayed frame",
+      "timeout_seconds": 60,
+      "expected": {
+        "CGB": {
+          "serial": "PASS SLOT"
+        },
+        "GBA": {
+          "serial": "PASS SLOT"
+        }
+      }
+    },
+    {
+      "id": "ppu/oam_dma_release_sprite_selection/measure",
+      "role": "measure",
+      "subsystem": "ppu",
+      "tags": [
+        "dma",
+        "oam"
+      ],
+      "revision": 1,
+      "rom": "oam_dma_release_sprite_selection_measure-v1-cgb-agb.gbc",
+      "guide": "experiments/ppu/oam_dma_release_sprite_selection/README.md",
+      "hardware_mode": "CGB",
+      "runnable_models": [
+        "CGB",
+        "GBA"
+      ],
+      "verified_profiles": [],
+      "protocol": "ascii-multiline",
+      "result": "raw-measurement",
+      "completion": "see guide for complete transcript",
+      "timeout_seconds": 60,
+      "expected": null
+    },
+    {
+      "id": "ppu/oam_dma_sprite_fetch_hblank/verify",
+      "role": "verify",
+      "subsystem": "ppu",
+      "tags": [
+        "dma",
+        "oam"
+      ],
+      "revision": 3,
+      "rom": "oam_dma_sprite_fetch_hblank_verify-v3-cgbBCD-agb.gbc",
+      "guide": "experiments/ppu/oam_dma_sprite_fetch_hblank/README.md",
+      "hardware_mode": "CGB",
+      "runnable_models": [
+        "CGB",
+        "GBA"
+      ],
+      "verified_profiles": [
+        "CGB B",
+        "CGB C",
+        "CGB D",
+        "GBA (which.gb CPU AGB 0/A/A E group)"
+      ],
+      "protocol": "ascii-line",
+      "result": "serial",
+      "completion": "one LF-terminated verdict",
+      "timeout_seconds": 60,
+      "expected": {
+        "CGB": {
+          "serial": "PASS CGB 07C8 3C53 5659 00"
+        },
+        "GBA": {
+          "serial": "PASS GBA 07C8 AAC4 5659 00"
+        }
+      }
+    },
+    {
+      "id": "ppu/oam_dma_sprite_fetch_hblank/measure",
+      "role": "measure",
+      "subsystem": "ppu",
+      "tags": [
+        "dma",
+        "oam"
+      ],
+      "revision": 3,
+      "rom": "oam_dma_sprite_fetch_hblank_measure-v3-cgb-agb.gbc",
+      "guide": "experiments/ppu/oam_dma_sprite_fetch_hblank/README.md",
+      "hardware_mode": "CGB",
+      "runnable_models": [
+        "CGB",
+        "GBA"
+      ],
+      "verified_profiles": [],
+      "protocol": "ascii-multiline",
+      "result": "raw-measurement",
+      "completion": "see guide for complete transcript",
+      "timeout_seconds": 60,
+      "expected": null
+    }
+  ]
+}
