@@ -12,7 +12,18 @@ Each letter identifies a Gold frame. **Y** means that enabling the target sprite
 | --- | --- |
 | ![SLOT 01 with A, B and C all reading Y 4F49](reference/vibe.png) | ![SLOT 01 with A, B and C all reading N 0F66](reference/sameboy.png) |
 
-Retail results for SLOT 01 are pending. A mixture of letters or a third signature is a measurement worth recording.
+## Retail measurements
+
+The same MBC3000 ran SLOT 01 v1 on four retail consoles. The GBA summary was photographed. The tester reported the matching summary on each CGB, with revisions previously identified using which.gb.
+
+| Console | Scene A | Scene B | Scene C |
+| --- | --- | --- | --- |
+| CGB B | Y 4F49 | Y 4F49 | Y 4F49 |
+| CGB C | Y 4F49 | Y 4F49 | Y 4F49 |
+| CGB D | Y 4F49 | Y 4F49 | Y 4F49 |
+| GBA (which.gb CPU AGB 0/A/A E group) | Y 4F49 | Y 4F49 | Y 4F49 |
+
+The center indicators and scene checksums match vibeEmu on all four units. The evidence consists of the summary readings. The individual phase masks and strobe indices in the emulator transcripts were not collected from the consoles. These measurements support selecting the isolated sprite at each of the three Gold launch timings. Which pixels the complete game scene emits on a Game Boy Player remains open.
 
 ## Timing and controls
 
