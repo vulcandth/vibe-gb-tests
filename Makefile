@@ -17,7 +17,7 @@ build:
 build/font.bin: tools/font.py | build
 	$(PYTHON) $< $@
 
-build/%.o: | build
+$(addsuffix .o,$(basename $(images))): build/%.o: | build
 	$(RGBASM) -Wall -Werror $(DEFINES) -M $(@:.o=.d) -o $@ $(SOURCE)
 
 define link_rom

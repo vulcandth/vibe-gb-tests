@@ -1,6 +1,7 @@
 /* Optional headless validation driver for the upstream SameBoy 1.0.2 C API.
  * Usage: survey MODEL ROM BOOT OUTPUT_PREFIX [BUTTONS] [RNG_SEED]
- * Each character in BUTTONS is a separate R(ight), L(eft) or B press.
+ * Each character in BUTTONS is a separate R/L/U/D/A/B press.
+ * GB_REPORT_BASE is the hex WRAM address of the report (default C200).
  */
 #include "Core/gb.h"
 #include <stdbool.h>
@@ -82,6 +83,9 @@ int main(int argc, char **argv)
             switch (*k) {
                 case 'R': key = GB_KEY_RIGHT; break;
                 case 'L': key = GB_KEY_LEFT; break;
+                case 'U': key = GB_KEY_UP; break;
+                case 'D': key = GB_KEY_DOWN; break;
+                case 'A': key = GB_KEY_A; break;
                 case 'B': key = GB_KEY_B; break;
                 default: return 3;
             }
@@ -92,8 +96,13 @@ int main(int argc, char **argv)
         }
     }
     uint8_t ram[128], pixels[160 * 144];
+    const char *address = getenv("GB_REPORT_BASE");
+    char *end = NULL;
+    unsigned long base = address ? strtoul(address, &end, 16) : 0xc200;
+    if (base < 0xc000 || base > 0xe000 - sizeof(ram) || (address && *end))
+        return 3;
     for (unsigned i = 0; i < sizeof(ram); ++i)
-        ram[i] = GB_safe_read_memory(gb, 0xc200 + i);
+        ram[i] = GB_safe_read_memory(gb, (uint16_t)(base + i));
     for (unsigned i = 0; i < sizeof(pixels); ++i)
         pixels[i] = (uint8_t)screen[i];
     bool ok = output(argv[4], ".bin", ram, sizeof(ram)) &&

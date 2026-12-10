@@ -13,6 +13,6 @@ build/$(hblank_verify).gbc: HEADER := -C -m 0 -r 0 -t "DMA HBL VERIFY"
 
 .PHONY: check-oam-dma-sprite-hblank
 check-oam-dma-sprite-hblank: $(addsuffix .gbc,$(hblank_targets))
-	$(PYTHON) $(hblank_dir)/tests/check_header.py build/$(hblank_measure).gbc "DMA HBL MEASURE"
-	$(PYTHON) $(hblank_dir)/tests/check_header.py build/$(hblank_verify).gbc "DMA HBL VERIFY"
+	$(PYTHON) tools/check_header.py build/$(hblank_measure).gbc "DMA HBL MEASURE"
+	$(PYTHON) tools/check_header.py build/$(hblank_verify).gbc "DMA HBL VERIFY"
 	$(PYTHON) $(hblank_dir)/tests/check_hardware.py
