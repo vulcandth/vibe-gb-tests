@@ -6,6 +6,7 @@ RGBDS test cartridges for measuring Game Boy hardware and checking emulators aga
 | --- | --- | --- | --- |
 | [OAM DMA sprite fetch and HBlank timing](roms/ppu/oam_dma_sprite_fetch_hblank/) | Game Boy Color and Game Boy Advance in CGB mode | Sprite-search and drawing timing when a transfer to sprite memory overlaps rendering | [Measure](dist/oam_dma_sprite_fetch_hblank_measure-v3-cgb-agb.gbc) · [Verify](dist/oam_dma_sprite_fetch_hblank_verify-v3-cgbBCD-agb.gbc) |
 | [OAM DMA at frame start and during sprite fetch](roms/ppu/oam_dma_frame_start_and_obj_fetch_pixels/) | Game Boy Color and Game Boy Advance in CGB mode | Timing on rows 0 and 1, and visible sprite pixels during a transfer | [Measure](dist/oam_dma_frame_start_and_obj_fetch_pixels_measure-v1-cgb-agb.gbc) · [Verify](dist/oam_dma_frame_start_and_obj_fetch_pixels_verify-v1-cgbBCD-agb.gbc) |
+| [OAM DMA release and sprite selection](roms/ppu/oam_dma_release_sprite_selection/) | Game Boy Color and Game Boy Advance in CGB mode | Whether one sprite enters the first two lines when DMA ends during its OAM search slot | [Measure](dist/oam_dma_release_sprite_selection_measure-v1-cgb-agb.gbc) |
 
 ## Run and report a result
 
