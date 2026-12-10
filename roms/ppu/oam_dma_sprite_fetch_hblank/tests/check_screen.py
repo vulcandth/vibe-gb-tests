@@ -4,11 +4,11 @@ from binascii import crc_hqx
 from pathlib import Path
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "tools"))
 from font import GLYPHS
 
 
-def check(prefix, expected_page=None, expected_fault=None, model=None, serial=False):
+def check(prefix, expected_page=None, expected_fault=None, model=None, serial=False, measure=False):
     ram = Path(str(prefix) + ".bin").read_bytes()
     pixels = Path(str(prefix) + ".pix").read_bytes()
     if len(ram) < 89 or ram[0] != 0xa5:
@@ -40,18 +40,24 @@ def check(prefix, expected_page=None, expected_fault=None, model=None, serial=Fa
             x += 16
 
     title = "DMA 01"
-    if model:
+    if measure:
+        title = "MEASURE"
+    elif model:
         expected_next = "3C53" if model == "CGB" else "AAC4"
         ok = not fault and codes == ["07C8", expected_next, "5659"]
         title = ("PASS " if ok else "FAIL ") + model
     if serial:
         if not model:
-            raise ValueError("select a v2 hardware profile with --model")
-        expected = f"{title} {' '.join(codes)} {fault:02X}\n".encode("ascii")
+            raise ValueError("select a hardware profile with --model")
+        serial_title = f"MEASURE {model}" if measure else title
+        expected = f"{serial_title} {' '.join(codes)} {fault:02X}\n".encode("ascii")
+        if measure:
+            for point, values in enumerate(zip(*curves)):
+                expected += (" ".join(f"{item:02X}" for item in (point, *values)) + "\n").encode("ascii")
         if Path(str(prefix) + ".serial").read_bytes() != expected:
             raise ValueError(f"serial output differs from {expected!r}")
     if fault:
-        for y, string in zip((8, 40, 72, 104), (title if model else "CHECK", f"FLAG {fault:02X}",
+        for y, string in zip((8, 40, 72, 104), (title if model and not measure else "CHECK", f"FLAG {fault:02X}",
                              f"EMPTY {ram[2]:02X}", f"FULL {ram[3]:02X}")):
             label(8, y, string)
     else:
@@ -69,7 +75,8 @@ if __name__ == "__main__":
     parser.add_argument("prefix", type=Path)
     parser.add_argument("--page", type=int)
     parser.add_argument("--fault", type=int, default=0)
-    parser.add_argument("--model", choices=("CGB", "GBA"), help="validate a v2 verdict screen")
+    parser.add_argument("--model", choices=("CGB", "GBA"), help="select the hardware profile")
     parser.add_argument("--serial", action="store_true", help="also check the complete serial transcript")
+    parser.add_argument("--measure", action="store_true", help="validate the measurement cartridge")
     args = parser.parse_args()
-    print(check(args.prefix, args.page, args.fault, args.model, args.serial))
+    print(check(args.prefix, args.page, args.fault, args.model, args.serial, args.measure))

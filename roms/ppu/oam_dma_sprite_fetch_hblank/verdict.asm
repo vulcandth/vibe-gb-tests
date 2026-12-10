@@ -50,34 +50,3 @@ PassCgb: db "PASS CGB",0
 FailCgb: db "FAIL CGB",0
 PassAgb: db "PASS GBA",0
 FailAgb: db "FAIL GBA",0
-
-SendReport:
-    call ReportTitle
-.title:
-    ld a,[de]
-    inc de
-    and a
-    jr z,.codes
-    call SendByte
-    jr .title
-.codes:
-    ld hl,wCodes
-    ld b,GROUPS
-.code:
-    ld a,' '
-    call SendByte
-    ld a,[hli]
-    call SendHex
-    ld a,[hli]
-    call SendHex
-    dec b
-    jr nz,.code
-    ld a,' '
-    call SendByte
-    ld a,[wFault]
-    call SendHex
-    ld a,10
-    jr SendByte
-
-INCLUDE "lib/serial.asm"
-

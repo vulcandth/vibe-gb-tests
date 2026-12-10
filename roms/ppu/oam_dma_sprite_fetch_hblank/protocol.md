@@ -1,4 +1,4 @@
-# OAM DMA Survey 01 protocol
+# OAM DMA sprite fetch and HBlank timing protocol
 
 The ROM runs at normal CPU speed, with the window disabled, sprites set to 8×8, both scroll registers zero, and the LCD running throughout the measurement. One normal-speed CPU machine cycle (M-cycle) is four LCD dots. The cartridge uses the CGB's separate cartridge and work-RAM buses. While DMA reads work RAM, instructions come from cartridge ROM, samples and the interrupt stack use high RAM, and the timing input is the STAT register. [OAM DMA on Game Boy Color](https://gbdev.io/pandocs/OAM_DMA_Transfer.html)
 
@@ -29,6 +29,6 @@ The 24 ordered bytes per group are summarized with CRC-16/CCITT-FALSE (initial F
 | C251–C256 | Three CRCs, high byte first |
 | C257 | Display page, 0 for summary or 1–24 for a raw point |
 
-A valid trial sees at least one mode-3 sample and then a mode-0 sample. An early or late measurement or a different mode before HBlank raises the fault flag. A bad control suppresses the normal signature screen. Version 1 reports observations. Version 2 compares each valid observation to the selected retail hardware profile. Display code runs outside the measured interval. [Result screen and CRC](display.asm)
+A valid trial sees at least one mode-3 sample and then a mode-0 sample. An early or late measurement or a different mode before HBlank raises the fault flag. A bad control suppresses the normal signature screen. The measurement build reports observations. The verification build checks valid observations against the selected retail hardware profile. Display code runs outside the measured interval. [Result screen and CRC](display.asm)
 
-Version 2 preserves the v1 RAM addresses. At C259, 00 selects the CGB profile and 01 the GBA profile. At C25A, zero means pass and any nonzero byte means fail once C200 reads A5. The ROM computes this verdict after the last probe. The serial transfer finishes before it enables the summary and writes A5. [Verdict and link protocol](README.md#serial-and-automated-use)
+Both builds preserve the original RAM report addresses. At C259, 00 selects the CGB profile and 01 the GBA profile. In the verification build only, at C25A zero means pass and any nonzero byte means fail once C200 reads A5. The ROM computes this verdict after the last probe. The serial transfer finishes before it enables the summary and writes A5. [Verdict and link protocol](README.md#serial-and-automated-use)
