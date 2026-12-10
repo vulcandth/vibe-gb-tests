@@ -15,3 +15,7 @@ Write original code wherever possible. Do not copy code from other projects mere
 Before including any copied or adapted code, record the upstream project, source URL, version or commit, affected files, original copyright notices, and complete applicable license text in `THIRD_PARTY_LICENSES.md`. Preserve all upstream notices and satisfy any additional license obligations. Add explicit attribution inline at the copied or adapted code, identifying the upstream source and license and referring to the third-party license record. Neither the project-level MIT license nor a repository-level citation substitutes for inline attribution or upstream licensing requirements.
 
 These requirements apply to every contribution, including AI-assisted contributions, and must be satisfied before a PR is submitted. Reviewers must reject contributions that do not meet them.
+
+## Releases
+
+Follow the [semantic versioning and release policy](docs/releases.md) when preparing a release. Update `VERSION` and record any changed ROM hashes or compatibility impact in the release notes.
