@@ -7,6 +7,7 @@ import zipfile
 root = Path(__file__).resolve().parents[1]
 build = root / "build"
 dist = root / "dist"
+suite_version = (root / "VERSION").read_text().strip()
 catalog = json.loads((root / "tests.json").read_text())
 tests = catalog["tests"]
 assert len({t["id"] for t in tests}) == len(tests)
@@ -42,6 +43,6 @@ for role in ("verify", "measure"):
                     files[target] = source.read_bytes()
                     expected["framebuffer"] = target
         entries.append(entry)
-    files["manifest.json"] = (json.dumps(dict(schema_version=catalog["schema_version"], tests=entries), indent=2) + "\n").encode()
+    files["manifest.json"] = (json.dumps(dict(schema_version=catalog["schema_version"], suite_version=suite_version, tests=entries), indent=2) + "\n").encode()
     files["SHA256SUMS"] = "".join(f"{hashlib.sha256(data).hexdigest()}  {name}\n" for name, data in sorted(files.items())).encode()
     archive(dist / f"vibe-gb-tests-{role}.zip", files)
