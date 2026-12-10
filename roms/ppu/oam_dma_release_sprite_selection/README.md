@@ -23,7 +23,21 @@ The same MBC3000 ran SLOT 01 v1 on four retail consoles. The GBA summary was pho
 | CGB D | Y 4F49 | Y 4F49 | Y 4F49 |
 | GBA (which.gb CPU AGB 0/A/A E group) | Y 4F49 | Y 4F49 | Y 4F49 |
 
-The center indicators and scene checksums match vibeEmu on all four units. The evidence consists of the summary readings. The individual phase masks and strobe indices in the emulator transcripts were not collected from the consoles. These measurements support selecting the isolated sprite at each of the three Gold launch timings. Which pixels the complete game scene emits on a Game Boy Player remains open.
+The center indicators and scene checksums match vibeEmu on all four units. The evidence consists of the summary readings. The individual phase masks and strobe indices in the emulator transcripts were not collected from the consoles. These measurements support selecting the isolated sprite at each of the three Gold launch timings.
+
+## Comparison with the Game Boy Player recording
+
+The recording shows the sprite in all three Gold scenes. An earlier comparison picked the next video frame in each case, where the disputed positions show background. To align each scene independently, we excluded the upper 16 LCD rows and used only positions whose colors changed between the target sample and an immediate neighbor. We tried eleven video frames, then ran the reverse comparison against eleven game samples. Both searches selected the pairs below. The recording later shows game sample 602,536 across two video frames (722,603 and 722,604), so a single fixed offset does not describe the entire sequence. [Console recording around the three scenes](https://www.youtube.com/watch?v=Nj45jxkjSYs&t=12041s)
+
+| Movie sample | Video frame (zero-based, 60 fps) | Independent alignment pixels | Disputed pixels closer to vibeEmu |
+| ---: | ---: | ---: | ---: |
+| 602,512 | 722,579 | 741 | 8 of 8 |
+| 602,533 | 722,600 | 236 | 4 of 4 |
+| 602,534 | 722,601 | 244 | 3 of 3 |
+
+![The Game Boy Player shows the green, orange and dark sprite pixels that vibeEmu draws in the three samples.](reference/gold-slot-alignment.png)
+
+The plotted recording colors use the median from the central 4×4 video pixels of each 6×6 game pixel in the 1080p recording. The emulator colors use uncorrected RGB555. Compression and color conversion affect exact RGB values. The retail measurements independently support the same sprite-selection behavior.
 
 ## Timing and controls
 
