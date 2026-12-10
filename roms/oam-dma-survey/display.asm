@@ -56,84 +56,9 @@ ClearMap:
     jr nz,.loop
     ret
 
-; Print a zero-terminated string at tile HL. Each cell is 16x16 pixels.
-Text:
-    ld a,[de]
-    and a
-    ret z
-    inc de
-    call Glyph
-    jr Text
+INCLUDE "lib/text.asm"
 
-Glyph:
-    push de
-    push bc
-    cp ' '
-    jr z,.space
-    sub '0'-1
-    cp 11
-    jr c,.index
-    sub 'A'-'9'-1
-    jr .index
-.space:
-    xor a
-.index:
-    add a
-    add a
-    ld [hli],a
-    inc a
-    ld [hli],a
-    push hl
-    ld bc,30
-    add hl,bc
-    inc a
-    ld [hli],a
-    inc a
-    ld [hl],a
-    pop hl
-    pop bc
-    pop de
-    ret
-
-HexByte:
-    push af
-    swap a
-    call Nibble
-    pop af
-Nibble:
-    and $0f
-    add '0'
-    cp '9'+1
-    jr c,.print
-    add 'A'-'9'-1
-.print:
-    jp Glyph
-
-; CRC-16/CCITT-FALSE, init FFFF, polynomial 1021, MSB first.
-; HL advances over B bytes. DE returns the CRC in display order.
-CRC16:
-    ld de,$ffff
-.byte:
-    ld a,[hli]
-    xor d
-    ld d,a
-    ld c,8
-.bit:
-    sla e
-    rl d
-    jr nc,.next
-    ld a,d
-    xor $10
-    ld d,a
-    ld a,e
-    xor $21
-    ld e,a
-.next:
-    dec c
-    jr nz,.bit
-    dec b
-    jr nz,.byte
-    ret
+INCLUDE "lib/crc16.asm"
 
 Finish:
     ; Controls must distinguish an empty scan from a loaded sprite scan.
@@ -158,6 +83,10 @@ Finish:
         ld [bc],a
         inc bc
     ENDR
+IF DEF(HARDWARE_VERDICT)
+    call CheckVerdict
+    call SendReport
+ENDC
     call DrawPage
     ld a,$a5
     ld [wDone],a
@@ -229,7 +158,11 @@ DrawPage:
     ld a,[wFault]
     and a
     jr z,.valid
+IF DEF(HARDWARE_VERDICT)
+    call ReportTitle
+ELSE
     ld de,Check
+ENDC
     call Text
     ld hl,MAP+5*32+1
     ld de,Fault
@@ -251,7 +184,11 @@ DrawPage:
     ld a,[wPage]
     and a
     jr nz,.rawTitle
+IF DEF(HARDWARE_VERDICT)
+    call ReportTitle
+ELSE
     ld de,Title
+ENDC
     call Text
     jr .labels
 .rawTitle:
@@ -336,3 +273,7 @@ TopLabel: db "TOP",0
 
 Font: INCBIN "build/font.bin"
 FontEnd:
+
+IF DEF(HARDWARE_VERDICT)
+INCLUDE "roms/oam-dma-survey/verdict.asm"
+ENDC

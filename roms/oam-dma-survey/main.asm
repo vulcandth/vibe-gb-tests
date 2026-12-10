@@ -21,6 +21,12 @@ SECTION "Survey", ROM0[$0150]
 Start:
     di
     ld sp, $fffe
+IF DEF(HARDWARE_VERDICT)
+    ; Retail color boot ROMs leave bit 0 of B set on Game Boy Advance.
+    ld a,b
+    and 1
+    ld [wAgb],a
+ENDC
     xor a
     ldh [rIE], a
     ldh [rSTAT], a
@@ -292,8 +298,8 @@ Trial:
     jr z,.bad
     ret
 
-INCLUDE "src/probes.asm"
-INCLUDE "src/display.asm"
+INCLUDE "roms/oam-dma-survey/probes.asm"
+INCLUDE "roms/oam-dma-survey/display.asm"
 
 SECTION "DMA pages", WRAM0[$c000]
 wNewOAM: ds 160
@@ -314,5 +320,9 @@ wCodes: ds GROUPS * 2
 wPage: ds 1
 wKeys: ds 1
 wReportEnd:
+IF DEF(HARDWARE_VERDICT)
+wAgb: ds 1
+wFailed: ds 1
+ENDC
 SECTION "STAT samples", HRAM[$ff80]
 hReads: ds READS

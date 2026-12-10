@@ -10,7 +10,7 @@ Each trial restores 160 bytes of old sprite data from a 256-byte-aligned page in
 | NEXT | Line 39 | 18 + 2p | Line 40. Five sprites span lines 39 and 40. DMA starts during rendering on line 39. |
 | TOP | Line 152 | 114 + 100 + p | Line 0. Entries alternate between sprites for line 0 and sprites for line 143. An extra frame after restoration ensures the PPU has rendered line 143 with this list. |
 
-The table counts delay instructions from entry to the selected routine. Interrupt latency, the vector jump and the register-write instruction also take time. SCAN and TOP sweep corresponding offsets around the beginning of their target lines. Exact OAM byte patterns are in `SeedScene`. [Scene setup](../src/main.asm) · [Timing schedules](../src/probes.asm)
+The table counts delay instructions from entry to the selected routine. Interrupt latency, the vector jump and the register-write instruction also take time. SCAN and TOP sweep corresponding offsets around the beginning of their target lines. Exact OAM byte patterns are in `SeedScene`. [Scene setup](main.asm) · [Timing schedules](probes.asm)
 
 For each launch time the interrupt handler reads STAT 12 times, every four M-cycles. It repeats the trial four times, delaying the first sample by 0, 1, 2 or 3 M-cycles. It sums the number of leading mode-3 samples in those four trials. The result represents the position of the mode-3-to-0 boundary within the sampling window, in M-cycle increments. This indirect measurement has four-dot resolution. It cannot uniquely determine which OAM word supplied a particular pixel. Calibration uses the ordinary-line schedule with the measured transfer disabled. One list has zero eligible sprites, the other has 40 eligible entries (hardware selects at most ten).
 
@@ -29,4 +29,6 @@ The 24 ordered bytes per group are summarized with CRC-16/CCITT-FALSE (initial F
 | C251–C256 | Three CRCs, high byte first |
 | C257 | Display page, 0 for summary or 1–24 for a raw point |
 
-A valid trial sees at least one mode-3 sample and then a mode-0 sample. An early or late measurement or a different mode before HBlank raises the fault flag. A bad control suppresses the normal signature screen. The ROM has no emulator-specific expected values. Display code runs outside the measured interval. [Result screen and CRC](../src/display.asm)
+A valid trial sees at least one mode-3 sample and then a mode-0 sample. An early or late measurement or a different mode before HBlank raises the fault flag. A bad control suppresses the normal signature screen. Version 1 reports observations. Version 2 compares each valid observation to the selected retail hardware profile. Display code runs outside the measured interval. [Result screen and CRC](display.asm)
+
+Version 2 preserves the v1 RAM addresses. At C259, 00 selects the CGB profile and 01 the GBA profile. At C25A, zero means pass and any nonzero byte means fail once C200 reads A5. The ROM computes this verdict after the last probe. The serial transfer finishes before it enables the summary and writes A5. [Verdict and link protocol](README.md#serial-and-automated-use)

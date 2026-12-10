@@ -1,11 +1,15 @@
+.DEFAULT_GOAL := all
 RGBASM ?= rgbasm
 RGBLINK ?= rgblink
 RGBFIX ?= rgbfix
 PYTHON ?= python3
-ROM := build/oam-dma-survey.gbc
 
-.PHONY: all check
-all: $(ROM)
+# Each cartridge registers its images, assembly entry point and header flags.
+include $(sort $(wildcard roms/*/rom.mk))
+images := $(addprefix build/,$(ROMS))
+
+.PHONY: all check verify-release
+all: $(images)
 
 build:
 	mkdir -p $@
@@ -13,17 +17,24 @@ build:
 build/font.bin: tools/font.py | build
 	$(PYTHON) $< $@
 
-build/survey.o: build/font.bin src/main.asm src/probes.asm src/display.asm | build
-	$(RGBASM) -Wall -Werror -o $@ src/main.asm
+build/%.o: | build
+	$(RGBASM) -Wall -Werror $(DEFINES) -M $(@:.o=.d) -o $@ $(SOURCE)
 
-$(ROM): build/survey.o
-	$(RGBLINK) -p 0 -n build/survey.sym -m build/survey.map -o $@ $<
-	$(RGBFIX) -v -C -m 0 -r 0 -p 0 -t "OAM DMA SURVEY" $@
+define link_rom
+$(RGBLINK) -p 0 -n build/$*.sym -m build/$*.map -o $@ $<
+$(RGBFIX) -v -p 0 $(HEADER) $@
+endef
 
-check: $(ROM)
-	$(PYTHON) tools/check_rom.py $(ROM)
+build/%.gbc: build/%.o
+	$(link_rom)
 
-.PHONY: verify-release
+build/%.gb: build/%.o
+	$(link_rom)
+
+check: all $(CHECKS)
+
 verify-release: check
-	cmp $(ROM) dist/oam-dma-survey-v1.gbc
+	@set -e; for rom in $(ROMS); do cmp "build/$$rom" "dist/$$rom"; done
 	cd dist && sha256sum -c SHA256SUMS
+
+-include $(wildcard build/*.d)
