@@ -8,7 +8,7 @@ PYTHON ?= python3
 include $(sort $(wildcard experiments/*/*/rom.mk))
 images := $(addprefix build/,$(ROMS))
 
-.PHONY: all check verify-release
+.PHONY: all check verify-release clean
 all: $(images)
 
 build:
@@ -35,5 +35,8 @@ check: all $(CHECKS)
 
 verify-release: check
 	$(PYTHON) tools/package.py
+
+clean:
+	rm -rf build dist
 
 -include $(wildcard build/*.d)

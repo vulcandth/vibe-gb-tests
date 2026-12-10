@@ -5,3 +5,7 @@ __pycache__/
 /dist/
 *.gb
 *.gbc
+*.sav
+*.rtc
+*.mobile
+*.sym
