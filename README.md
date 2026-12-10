@@ -2,6 +2,12 @@
 
 Game Boy and Game Boy Color test ROMs for emulator developers and hardware researchers. Verification expectations are grounded in observations from retail hardware.
 
+## Disclaimer
+
+This project is vibe coded using AI agents. Measurement ROMs are developed with AI assistance and run on physical Game Boy hardware. The results are manually recorded and used to develop verification ROMs, with the tested hardware models and revisions documented for each test. These ROMs are intended to improve the accuracy of [vibeEmu](https://github.com/vulcandth/vibeEmu) and are freely shared under the [MIT license](LICENSE) for use by other emulator developers.
+
+Explanations of hardware behavior and suggestions for emulator implementation beyond the physically measured results should be treated as interpretations, not authoritative specifications. Readers are encouraged to scrutinize these interpretations and validate them independently against hardware.
+
 ## Download and run
 
 Download the [latest release](https://github.com/vulcandth/vibe-gb-tests/releases/latest). Choose the **verify** archive to check emulation, or the **measure** archive to collect new hardware observations. No assembler is needed to use the prebuilt ROMs.
