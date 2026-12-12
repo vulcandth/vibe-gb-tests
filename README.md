@@ -17,7 +17,7 @@ Extract the archive, select a ROM for the appropriate hardware revision and boot
 ## Test suites
 
 - [PPU verification](verify/ppu/) — rendering, sprite selection and timing.
-- [PPU measurement](measure/ppu/) — raw observations for the same experiments.
+- [PPU measurement](measure/ppu/) — raw observations, including [window WX trigger timing](experiments/ppu/window_wx_trigger_timing/).
 
 See [result interpretation](docs/results.md) for the verdict conventions. The [experiment guides](experiments/ppu/) describe the measurements, limitations, expected values and output formats. Each release includes a machine-readable manifest and SHA-256 checksums. Some tests require both a serial verdict and a framebuffer check; the manifest distinguishes these.
 

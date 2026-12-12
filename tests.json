@@ -176,6 +176,30 @@
       "completion": "see guide for complete transcript",
       "timeout_seconds": 60,
       "expected": null
+    },
+    {
+      "id": "ppu/window_wx_trigger_timing/measure",
+      "role": "measure",
+      "subsystem": "ppu",
+      "tags": [
+        "window",
+        "wx",
+        "stat"
+      ],
+      "revision": 1,
+      "rom": "window_wx_trigger_timing_measure-v1-cgb-agb.gbc",
+      "guide": "experiments/ppu/window_wx_trigger_timing/README.md",
+      "hardware_mode": "CGB",
+      "runnable_models": [
+        "CGB",
+        "GBA"
+      ],
+      "verified_profiles": [],
+      "protocol": "ascii-multiline",
+      "result": "serial-and-framebuffer",
+      "completion": "END followed by LF, C200=A5, then two displayed frames. Capture WX00 and step through pages with Right.",
+      "timeout_seconds": 15,
+      "expected": null
     }
   ]
 }
