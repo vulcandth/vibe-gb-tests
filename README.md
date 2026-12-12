@@ -1,6 +1,6 @@
 # vibe-gb-tests
 
-Six Game Boy Color sprite and window tests with results from CGB B, CGB C, CGB D and a Game Boy Advance in CGB mode. A follow-up measurement, MAP 01, is ready for hardware testing.
+Six Game Boy Color sprite and window tests with results from CGB B, CGB C, CGB D and a Game Boy Advance in CGB mode. Four more measurements await console results. [Run three of them on one cart.](dev/dma_triplet/)
 
 | Test | What it measures | Expected result |
 | --- | --- | --- |
@@ -11,10 +11,13 @@ Six Game Boy Color sprite and window tests with results from CGB B, CGB C, CGB D
 | [Top-edge sprites as OAM DMA ends](tests/ppu/oam_dma_top_edge_sprite_pixels/) | Which of two sprites can appear on the second scanline when DMA ends during sprite selection? | `TIME PASS`, a tiny dash at the top and a left dash alone on row 286. Row 282 shows both, row 290 neither. |
 | [Sprite tile fetch during OAM DMA](tests/ppu/oam_dma_obj_tile_fetch/) | Which graphics appear when DMA starts after sprite selection? | `TIME PASS` and both pictures. On page B, GAME shows one short dash on CGB and two on GBA. |
 | [MAP 01 follow-up](tests/ppu/oam_dma_obj_tile_fetch/#map-01) | Does the missing dash return when every tile row has ink? | Measurement only. Photograph MAP A, press Right and photograph MAP B. |
+| [LANE 01](tests/ppu/oam_dma_obj_word_update/) | Which tile and attribute bytes does the PPU use when DMA updates a word during a sprite fetch? | Measurement only. Compare the right marks at 106 and 114. |
+| [SCAN 01](tests/ppu/oam_dma_scan_resume/) | Which adjacent sprites survive when DMA ends partway through an OAM scan? | Measurement only. Count the marks at 302. |
+| [HOLD 01](tests/ppu/oam_dma_vblank_obj_latch/) | Can a sprite fetched before VBlank affect the first line of the next frame? | Measurement only. Include the top-left edge in the photo. |
 
 ## Choose a ROM
 
-Get the [latest release](https://github.com/vulcandth/vibe-gb-tests/releases/latest). For **TOP 01**, **BUS 01** and **MAP 01**, use the `test-roms` artifact from the [build on main](https://github.com/vulcandth/vibe-gb-tests/actions/workflows/ci.yml?query=branch%3Amain). Version 1.0.0 predates all three.
+Get the [latest release](https://github.com/vulcandth/vibe-gb-tests/releases/latest). For **TOP**, **BUS**, **MAP** and the [three new measurements](dev/dma_triplet/), use the `test-roms` artifact from the [build on main](https://github.com/vulcandth/vibe-gb-tests/actions/workflows/ci.yml?query=branch%3Amain). Version 1.0.0 includes the first four tests.
 
 - **`vibe-gb-tests-verify.zip`** checks your results against the consoles. Each ROM sends a one-line serial verdict. **If the display says `TIME PASS`, check the picture too.** The CPU can measure timing but cannot read the finished picture.
 - **`vibe-gb-tests-measure.zip`** gives the underlying readings and lets you explore individual cases. Use it to investigate a mismatch or test another hardware revision.
@@ -23,7 +26,7 @@ For automation, see `manifest.json` in the verification ZIP for serial lines (AS
 
 ## Emulator comparison
 
-Results cover CGB and GBA. **Pass** includes any required pictures.
+Results cover CGB and GBA. **Pass** includes any required pictures. See [MAP predictions](dev/#map-01) and [LANE, SCAN and HOLD predictions](dev/dma_triplet/#emulator-predictions) for the measurements still awaiting hardware.
 
 | Test | [vibeEmu](dev/#emulator-results) | SameBoy 1.0.2 | Gambatte `631fcd1` |
 | --- | --- | --- | --- |

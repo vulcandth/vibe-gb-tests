@@ -2,6 +2,8 @@
 
 [Choose a test](../README.md) · [Capture with SameBoy](#capture-with-sameboy) · [HBlank](#hblank) · [Frame start](#frame-start-and-sprite-fetch) · [Sprite selection](#sprite-selection) · [Window trigger](#window-trigger) · [Top-edge sprites](#top-edge-sprites) · [Sprite tile fetch](#sprite-tile-fetch)
 
+The [LANE, SCAN and HOLD guide](dma_triplet/) describes the three-test cart, the TAS recordings behind it and the emulator predictions.
+
 ## Emulator results
 
 These are verifier runs. The test guides give the console readings used to judge them. The same value applies to both CGB and GBA unless the table lists a difference.

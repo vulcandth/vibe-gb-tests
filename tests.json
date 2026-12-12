@@ -426,6 +426,102 @@
       "completion": "END followed by LF, C200=A5, then two displayed frames. Capture WX00 and step through pages with Right.",
       "timeout_seconds": 15,
       "expected": null
+    },
+    {
+      "id": "ppu/oam_dma_obj_word_update/measure",
+      "role": "measure",
+      "subsystem": "ppu",
+      "tags": [
+        "dma",
+        "oam",
+        "stat"
+      ],
+      "revision": 1,
+      "rom": "oam_dma_obj_word_update_measure-v1-cgb-agb.gbc",
+      "guide": "tests/ppu/oam_dma_obj_word_update/README.md",
+      "hardware_mode": "CGB",
+      "runnable_models": [
+        "CGB",
+        "GBA"
+      ],
+      "verified_profiles": [],
+      "protocol": "ascii-line",
+      "result": "serial-and-framebuffer",
+      "completion": "One line, C200=A5, then three displayed frames.",
+      "timeout_seconds": 10,
+      "expected": null
+    },
+    {
+      "id": "ppu/oam_dma_scan_resume/measure",
+      "role": "measure",
+      "subsystem": "ppu",
+      "tags": [
+        "dma",
+        "oam",
+        "stat"
+      ],
+      "revision": 1,
+      "rom": "oam_dma_scan_resume_measure-v1-cgb-agb.gbc",
+      "guide": "tests/ppu/oam_dma_scan_resume/README.md",
+      "hardware_mode": "CGB",
+      "runnable_models": [
+        "CGB",
+        "GBA"
+      ],
+      "verified_profiles": [],
+      "protocol": "ascii-line",
+      "result": "serial-and-framebuffer",
+      "completion": "One line, C200=A5, then three displayed frames.",
+      "timeout_seconds": 10,
+      "expected": null
+    },
+    {
+      "id": "ppu/oam_dma_vblank_obj_latch/measure",
+      "role": "measure",
+      "subsystem": "ppu",
+      "tags": [
+        "dma",
+        "oam",
+        "stat"
+      ],
+      "revision": 1,
+      "rom": "oam_dma_vblank_obj_latch_measure-v1-cgb-agb.gbc",
+      "guide": "tests/ppu/oam_dma_vblank_obj_latch/README.md",
+      "hardware_mode": "CGB",
+      "runnable_models": [
+        "CGB",
+        "GBA"
+      ],
+      "verified_profiles": [],
+      "protocol": "ascii-line",
+      "result": "serial-and-framebuffer",
+      "completion": "One line, C200=A5, then three displayed frames.",
+      "timeout_seconds": 10,
+      "expected": null
+    },
+    {
+      "id": "ppu/dma_triplet/measure",
+      "role": "measure",
+      "subsystem": "ppu",
+      "tags": [
+        "dma",
+        "oam",
+        "stat"
+      ],
+      "revision": 1,
+      "rom": "dma_triplet_measure-v1-cgb-agb.gbc",
+      "guide": "dev/dma_triplet/README.md",
+      "hardware_mode": "CGB",
+      "runnable_models": [
+        "CGB",
+        "GBA"
+      ],
+      "verified_profiles": [],
+      "protocol": "ascii-multiline",
+      "result": "serial-and-framebuffer",
+      "completion": "Three lines, C200=A5, then three displayed frames. Press Right twice to capture the other pages.",
+      "timeout_seconds": 20,
+      "expected": null
     }
   ]
 }

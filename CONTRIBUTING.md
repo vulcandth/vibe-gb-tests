@@ -10,6 +10,8 @@ Emulator reports should also name the emulator build, selected model and boot RO
 
 ## Add a test
 
+Keep each test focused on one hardware behavior. A convenience cart may run several standalone measurements from the same sources. Keep their verifiers separate.
+
 Start with one directory under `tests/<subsystem>/<name>/`. The [window test](tests/ppu/window_wx_trigger_timing/) shows how a single test can produce two ROMs.
 
 1. **Measure first.** Put the timed code in `main.asm` or its includes. Use `measure.asm` as the entry point. Explain what changes between trials, what stays fixed and how to read the output.

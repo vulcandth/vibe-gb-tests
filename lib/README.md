@@ -29,3 +29,9 @@ Load [the generated font](../tools/font.py) at tile index zero. HL points to the
 | `HexByte` | Byte in A | HL advances four cells. |
 
 Use space, digits or uppercase A–Z. The hex routines render uppercase digits. All four change AF and preserve BC. Only `Text` advances DE.
+
+## [OAM DMA timing trials](dma_trials.asm)
+
+The [three-test cart](../dev/dma_triplet/measure.asm) and its standalone measurements use the same runner. Define `PAGES` before including the runner and provide a `Tests` table of descriptor pointers. Each descriptor supplies a title, six labels, setup and display routines, a target line, WY and the choice of early or late STAT read. See [SCAN](../tests/ppu/oam_dma_scan_resume/main.asm) for an example.
+
+The runner owns the entry point, STAT interrupt, HRAM transfer routine, reports at `C200` and sprite lists at `C300` and `C400`. Each case sweeps the HBlank boundary before the live display runs. The first case keeps the same instruction timing but redirects the DMA write to scratch HRAM.
