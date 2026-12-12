@@ -1,12 +1,16 @@
 # Contributing
 
-Each experiment lives in `experiments/<subsystem>/<test>/`, with a shared assembly implementation, guide, build registration in `rom.mk`, reference observations and relevant validators. Add lightweight entry points under `measure/<subsystem>/<test>/` and `verify/<subsystem>/<test>/`. Keep timing code shared. Choose the primary subsystem according to the behavior being tested; use manifest tags for cross-subsystem behavior.
+## Add or change a test
 
-A measurement ROM collects observations without assuming uncharacterized hardware behaves like a known model. A verification ROM checks expectations established on hardware. Document observed revisions, initialization, calibration, completion, the raw result and what constitutes a pass. Do not represent emulator predictions as physical observations. Preserve measured data and evidence even when expectations evolve.
+1. Put one hardware question in `tests/<subsystem>/<name>/`. Keep both ROMs in that directory. The [window test](tests/ppu/window_wx_trigger_timing/) is a complete example.
+2. Start with `measure.asm`. Put the timed instructions in shared source, and document the setup, controls and raw output in the directory README. Register the image in `rom.mk` and [tests.json](tests.json). Add a validation target to `CHECKS`.
+3. Record the measurement ROM hash, console revision, exact readings and evidence. Keep emulator predictions separate. A new observation is useful even when it disagrees with a reference.
+4. Once there is hardware evidence, add `verify.asm` using the same timing code. Check only the fields observed on hardware. Send a bounded serial verdict and provide reference pictures where pixels matter. Document how to reproduce a pass and what a failure looks like.
+5. Add the test to the root table. Keep the short guide beside the code and put exploratory notes or historical comparisons in [dev/](dev/).
 
-Register each ROM in the experiment's Make fragment, including the entry point, header flags and any dependencies. Add a manifest entry for each image and a validation target to CHECKS. Include a stable ID, role, subsystem, compatible models, known verified revisions, output protocol, timeout and any manual or framebuffer checks. Keep existing ROM filenames and versions stable unless behavior changes.
+The manifest records the stable ID, role, ROM revision, model support, measured profiles, output protocol, timeout and expected results. For interactive checks the first image is `framebuffer`. Each item in `steps` names a button to press and release, then the next image to compare. The package builder resolves those paths inside the archive.
 
-Run `make check` and `make verify-release` before submitting a PR. Never commit generated ROMs, symbol files, maps or release archives. CI builds on pushes and PRs; version tags publish separate verification and measurement archives. Preserve historical ROM hashes and commit references for reproducibility.
+Run `make check` and `make verify-release`. Compare hashes before and after a refactor. Keep published IDs, filenames, behavior and evidence reproducible. Explain any changed hash. Commit source and references only. Leave generated ROMs, symbol files, maps and archives out of Git.
 
 ## Third-party code and licensing
 
@@ -15,7 +19,3 @@ Write original code wherever possible. Do not copy code from other projects mere
 Before including any copied or adapted code, record the upstream project, source URL, version or commit, affected files, original copyright notices, and complete applicable license text in `THIRD_PARTY_LICENSES.md`. Preserve all upstream notices and satisfy any additional license obligations. Add explicit attribution inline at the copied or adapted code, identifying the upstream source and license and referring to the third-party license record. Neither the project-level MIT license nor a repository-level citation substitutes for inline attribution or upstream licensing requirements.
 
 These requirements apply to every contribution, including AI-assisted contributions, and must be satisfied before a PR is submitted. Reviewers must reject contributions that do not meet them.
-
-## Releases
-
-Follow the [semantic versioning and release policy](docs/releases.md) when preparing a release. Update `VERSION` and record any changed ROM hashes or compatibility impact in the release notes.

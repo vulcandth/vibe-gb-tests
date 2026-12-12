@@ -11,7 +11,7 @@
       ],
       "revision": 1,
       "rom": "oam_dma_frame_start_and_obj_fetch_pixels_verify-v1-cgbBCD-agb.gbc",
-      "guide": "experiments/ppu/oam_dma_frame_start_and_obj_fetch_pixels/README.md",
+      "guide": "tests/ppu/oam_dma_frame_start_and_obj_fetch_pixels/README.md",
       "hardware_mode": "CGB",
       "runnable_models": [
         "CGB",
@@ -30,11 +30,11 @@
       "expected": {
         "CGB": {
           "serial": "PASS TIME CGB 4A4A 4A4A 081C 00",
-          "framebuffer": "experiments/ppu/oam_dma_frame_start_and_obj_fetch_pixels/reference/verify-pass-cgb.png"
+          "framebuffer": "tests/ppu/oam_dma_frame_start_and_obj_fetch_pixels/reference/verify-pass-cgb.png"
         },
         "GBA": {
           "serial": "PASS TIME GBA 4A4A 4A4A 081C 00",
-          "framebuffer": "experiments/ppu/oam_dma_frame_start_and_obj_fetch_pixels/reference/verify-pass-gba.png"
+          "framebuffer": "tests/ppu/oam_dma_frame_start_and_obj_fetch_pixels/reference/verify-pass-gba.png"
         }
       }
     },
@@ -48,7 +48,7 @@
       ],
       "revision": 1,
       "rom": "oam_dma_frame_start_and_obj_fetch_pixels_measure-v1-cgb-agb.gbc",
-      "guide": "experiments/ppu/oam_dma_frame_start_and_obj_fetch_pixels/README.md",
+      "guide": "tests/ppu/oam_dma_frame_start_and_obj_fetch_pixels/README.md",
       "hardware_mode": "CGB",
       "runnable_models": [
         "CGB",
@@ -71,7 +71,7 @@
       ],
       "revision": 1,
       "rom": "oam_dma_release_sprite_selection_verify-v1-cgbBCD-agb.gbc",
-      "guide": "experiments/ppu/oam_dma_release_sprite_selection/README.md",
+      "guide": "tests/ppu/oam_dma_release_sprite_selection/README.md",
       "hardware_mode": "CGB",
       "runnable_models": [
         "CGB",
@@ -106,7 +106,7 @@
       ],
       "revision": 1,
       "rom": "oam_dma_release_sprite_selection_measure-v1-cgb-agb.gbc",
-      "guide": "experiments/ppu/oam_dma_release_sprite_selection/README.md",
+      "guide": "tests/ppu/oam_dma_release_sprite_selection/README.md",
       "hardware_mode": "CGB",
       "runnable_models": [
         "CGB",
@@ -129,7 +129,7 @@
       ],
       "revision": 3,
       "rom": "oam_dma_sprite_fetch_hblank_verify-v3-cgbBCD-agb.gbc",
-      "guide": "experiments/ppu/oam_dma_sprite_fetch_hblank/README.md",
+      "guide": "tests/ppu/oam_dma_sprite_fetch_hblank/README.md",
       "hardware_mode": "CGB",
       "runnable_models": [
         "CGB",
@@ -164,7 +164,7 @@
       ],
       "revision": 3,
       "rom": "oam_dma_sprite_fetch_hblank_measure-v3-cgb-agb.gbc",
-      "guide": "experiments/ppu/oam_dma_sprite_fetch_hblank/README.md",
+      "guide": "tests/ppu/oam_dma_sprite_fetch_hblank/README.md",
       "hardware_mode": "CGB",
       "runnable_models": [
         "CGB",
@@ -178,6 +178,72 @@
       "expected": null
     },
     {
+      "id": "ppu/window_wx_trigger_timing/verify",
+      "role": "verify",
+      "subsystem": "ppu",
+      "tags": [
+        "window",
+        "wx",
+        "stat"
+      ],
+      "revision": 1,
+      "rom": "window_wx_trigger_timing_verify-v1-cgbBCD-agb.gbc",
+      "guide": "tests/ppu/window_wx_trigger_timing/README.md",
+      "hardware_mode": "CGB",
+      "runnable_models": [
+        "CGB",
+        "GBA"
+      ],
+      "verified_profiles": [
+        "CGB B",
+        "CGB C",
+        "CGB D",
+        "GBA (which.gb CPU AGB 0/A/A E group)"
+      ],
+      "protocol": "ascii-line",
+      "result": "serial-and-framebuffer",
+      "completion": "C200=A5 and two displayed frames. Check the first framebuffer and all subsequent steps in order. Hold each direction for three frames and release for three frames.",
+      "timeout_seconds": 15,
+      "expected": {
+        "CGB": {
+          "serial": "PASS TIME WX",
+          "framebuffer": "tests/ppu/window_wx_trigger_timing/reference/verify-wx00.png",
+          "steps": [
+            {
+              "press": "Right",
+              "framebuffer": "tests/ppu/window_wx_trigger_timing/reference/verify-wx01.png"
+            },
+            {
+              "press": "Right",
+              "framebuffer": "tests/ppu/window_wx_trigger_timing/reference/verify-wx02.png"
+            },
+            {
+              "press": "Down",
+              "framebuffer": "tests/ppu/window_wx_trigger_timing/reference/verify-edge.png"
+            }
+          ]
+        },
+        "GBA": {
+          "serial": "PASS TIME WX",
+          "framebuffer": "tests/ppu/window_wx_trigger_timing/reference/verify-wx00.png",
+          "steps": [
+            {
+              "press": "Right",
+              "framebuffer": "tests/ppu/window_wx_trigger_timing/reference/verify-wx01.png"
+            },
+            {
+              "press": "Right",
+              "framebuffer": "tests/ppu/window_wx_trigger_timing/reference/verify-wx02.png"
+            },
+            {
+              "press": "Down",
+              "framebuffer": "tests/ppu/window_wx_trigger_timing/reference/verify-edge.png"
+            }
+          ]
+        }
+      }
+    },
+    {
       "id": "ppu/window_wx_trigger_timing/measure",
       "role": "measure",
       "subsystem": "ppu",
@@ -188,7 +254,7 @@
       ],
       "revision": 1,
       "rom": "window_wx_trigger_timing_measure-v1-cgb-agb.gbc",
-      "guide": "experiments/ppu/window_wx_trigger_timing/README.md",
+      "guide": "tests/ppu/window_wx_trigger_timing/README.md",
       "hardware_mode": "CGB",
       "runnable_models": [
         "CGB",

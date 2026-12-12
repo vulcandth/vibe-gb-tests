@@ -5,7 +5,7 @@ RGBFIX ?= rgbfix
 PYTHON ?= python3
 
 # Each cartridge registers its images, assembly entry point and header flags.
-include $(sort $(wildcard experiments/*/*/rom.mk))
+include $(sort $(wildcard tests/*/*/rom.mk))
 images := $(addprefix build/,$(ROMS))
 
 .PHONY: all check verify-release clean
@@ -17,8 +17,8 @@ build:
 build/font.bin: tools/font.py | build
 	$(PYTHON) $< $@
 
-$(addsuffix .o,$(basename $(images))): build/%.o: | build
-	$(RGBASM) -Wall -Werror $(DEFINES) -M $(@:.o=.d) -o $@ $(SOURCE)
+$(addsuffix .o,$(basename $(images))): build/%.o: Makefile | build
+	$(RGBASM) -Wall -Werror $(DEFINES) -MP -M $@.deps -o $@ $(SOURCE)
 
 define link_rom
 $(RGBLINK) -p 0 -n build/$*.sym -m build/$*.map -o $@ $<
@@ -39,4 +39,4 @@ verify-release: check
 clean:
 	rm -rf build dist
 
--include $(wildcard build/*.d)
+-include $(wildcard build/*.o.deps)
