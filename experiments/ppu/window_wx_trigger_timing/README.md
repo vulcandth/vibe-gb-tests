@@ -49,7 +49,7 @@ python3 check_capture.py down.serial --ram down.bin --pixels down.pix --edge
 
 ## Emulator predictions
 
-The final image has SHA-256 `03021833cb753f3d1b7a9081b8e67668f7f8863a629b48557e4d1c9e48d38b92`. The runs used model-specific boot ROMs, captured every page after press and release, checked wraparound and returned to WX00. The extra Down view was captured separately.
+The final image has SHA-256 `01d7a51ea40d80f66ac3d0f1874742619a2e079338d235252955d86c77834360`. The runs used model-specific boot ROMs, captured every page after press and release, checked wraparound and returned to WX00. The extra Down view was captured separately.
 
 | Emulator | Profiles run | WX00 | WX0E, black pixels on LY 9 | EDGE 0E |
 | --- | --- | --- | ---: | --- |
@@ -62,3 +62,7 @@ The final image has SHA-256 `03021833cb753f3d1b7a9081b8e67668f7f8863a629b48557e4
 | EDGE 0E | ![Short ruler](reference/vibe-edge.png) | ![Long bar and short ruler](reference/same-edge.png) |
 
 All 16 runs produced the same serial transcript. Cases 02 and 09 read `3000`, all others read `3330`. Both emulators put the block on the right for 02 and 09, and on the left for every other case except the disputed 00. On 0E the isolated difference is confined to x=0–7 on LY 9. The other 15 ordinary pages matched pixel for pixel. The matching STAT samples on WX00 are why the visual measurement matters.
+
+## Cartridge readback
+
+Two writes of the [initial build](https://github.com/vulcandth/vibe-gb-tests/commit/c290227b02b400d7420b790b7aa1e749f7989b29) through a Joey Jr returned zeros at `2000–203F`, changing 20 bytes of the font despite a valid header. The cause is unknown. The current layout places the font at `2100` and leaves the affected range unused. The timed routines are byte-identical. All 16 profiles produced the same frames and serial data as before the move. Check the entire cartridge against the image hash before collecting results.

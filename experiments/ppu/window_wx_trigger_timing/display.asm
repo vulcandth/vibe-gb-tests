@@ -242,6 +242,9 @@ Keys:
     or 1
     ret
 
+; Two MBC3000 readbacks zeroed $2000..$203F. Leave that range
+; unused so a damaged glyph cannot obscure a hardware observation.
+SECTION "WX font", ROM0[$2100]
 Font:
     INCBIN "build/font.bin"
 FontEnd:
