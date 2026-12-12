@@ -178,6 +178,44 @@
       "expected": null
     },
     {
+      "id": "ppu/oam_dma_top_edge_sprite_pixels/verify",
+      "role": "verify",
+      "subsystem": "ppu",
+      "tags": [
+        "dma",
+        "oam",
+        "stat"
+      ],
+      "revision": 1,
+      "rom": "oam_dma_top_edge_sprite_pixels_verify-v1-cgbBCD-agb.gbc",
+      "guide": "tests/ppu/oam_dma_top_edge_sprite_pixels/README.md",
+      "hardware_mode": "CGB",
+      "runnable_models": [
+        "CGB",
+        "GBA"
+      ],
+      "verified_profiles": [
+        "CGB B",
+        "CGB C",
+        "CGB D",
+        "GBA (which.gb CPU AGB 0/A/A E group)"
+      ],
+      "protocol": "ascii-line",
+      "result": "serial-and-framebuffer",
+      "completion": "One LF-terminated timing verdict, C200=A5, then two displayed frames. Compare the full LCD.",
+      "timeout_seconds": 15,
+      "expected": {
+        "CGB": {
+          "serial": "PASS TIME TOP",
+          "framebuffer": "tests/ppu/oam_dma_top_edge_sprite_pixels/reference/verify-pass.png"
+        },
+        "GBA": {
+          "serial": "PASS TIME TOP",
+          "framebuffer": "tests/ppu/oam_dma_top_edge_sprite_pixels/reference/verify-pass.png"
+        }
+      }
+    },
+    {
       "id": "ppu/oam_dma_top_edge_sprite_pixels/measure",
       "role": "measure",
       "subsystem": "ppu",

@@ -1,6 +1,6 @@
 # vibe-gb-tests
 
-Game Boy Color sprite and window tests. Four have results from CGB B, CGB C, CGB D and a Game Boy Advance in CGB mode. The fifth, TOP 01, is collecting measurements.
+Five sprite and window tests measured on CGB B, CGB C, CGB D and a Game Boy Advance in CGB mode.
 
 | Test | What it measures | Expected result |
 | --- | --- | --- |
@@ -8,7 +8,7 @@ Game Boy Color sprite and window tests. Four have results from CGB B, CGB C, CGB
 | [OAM DMA at frame start and during sprite fetch](tests/ppu/oam_dma_frame_start_and_obj_fetch_pixels/) | How long do the first two lines take to draw? Which sprites appear during a mid-line transfer? | `TIME PASS` **and** ten columns of dashes on CGB. On GBA, columns 6 and 10 are missing. |
 | [Sprite selection as OAM DMA ends](tests/ppu/oam_dma_release_sprite_selection/) | Can a single sprite delay HBlank as the transfer finishes? | `PASS SLOT`. All three scenes show `Y 4F49`. |
 | [Window trigger timing](tests/ppu/window_wx_trigger_timing/) | Does the window start if the CPU changes WX by one pixel at the left edge? | `TIME PASS`, left blocks on WX00 and WX01, a right block on WX02 and only a short bar on EDGE 0E. |
-| [Top-edge sprites as OAM DMA ends](tests/ppu/oam_dma_top_edge_sprite_pixels/) | Which of two sprites can appear on the second scanline when DMA ends during sprite selection? | Measurement only. Photograph **TOP 01** with the top edge visible. |
+| [Top-edge sprites as OAM DMA ends](tests/ppu/oam_dma_top_edge_sprite_pixels/) | Which of two sprites can appear on the second scanline when DMA ends during sprite selection? | `TIME PASS`, a tiny dash at the top and a left dash alone on row 286. Row 282 shows both, row 290 neither. |
 
 ## Choose a ROM
 
@@ -23,16 +23,15 @@ For automation, see `manifest.json` in the verification ZIP for serial lines (AS
 
 Results cover CGB and GBA. **Pass** includes any required pictures.
 
-| Test | [vibeEmu e13b3f2](https://github.com/vulcandth/vibeEmu/commit/e13b3f2531a078df3853a4c0b8f203e743f250b1) | SameBoy 1.0.2 | Gambatte `631fcd1` |
+| Test | [vibeEmu](dev/#emulator-results) | SameBoy 1.0.2 | Gambatte `631fcd1` |
 | --- | --- | --- | --- |
 | OAM DMA and HBlank | Pass | Timing differs | Timing differs |
 | Frame start and sprite fetch | Pass | Timing differs. Eight columns on both models. | Timing passes. No dashes. |
 | Sprite selection | Pass | `N 0F66` in all three scenes | Pass |
 | Window trigger | Pass | Extra long bar on `EDGE 0E` | Pass |
+| Top-edge sprites | Pass | No top dash. Row 286 reads `06` and has no dashes. | Pass |
 
-For [TOP 01](dev/#top-edge-sprites), vibeEmu shows a left dash and `08` on row 286. SameBoy shows no dash and `06`. We need a console measurement to judge this difference.
-
-The table uses the [WX fix in PR #476](https://github.com/vulcandth/vibeEmu/pull/476). The [earlier build](https://github.com/vulcandth/vibeEmu/commit/59fb5f68b00c5f61182b2e03dfa99b5d5b289d01) drew the WX00 block on the right. Both it and SameBoy passed the timing check despite [different picture errors](dev/#window-trigger).
+We tested the first four ROMs on vibeEmu `e13b3f2` and TOP 01 on `14216ea`. The [WX fix in PR #476](https://github.com/vulcandth/vibeEmu/pull/476) moved the WX00 block from right to left. The earlier build and SameBoy passed the timing check despite [different picture errors](dev/#window-trigger).
 
 We ran CGB 0/A/B/C/D/E in both vibeEmu and SameBoy. We also ran AGB0 and AGB in vibeEmu, AGB-A and Game Boy Player A in SameBoy, and the BizHawk 2.5.2 Gambatte core in CGB and AGB modes. [Exact readings and builds](dev/#emulator-results)
 

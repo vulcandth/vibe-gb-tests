@@ -6,15 +6,16 @@
 
 These are verifier runs. The test guides give the console readings used to judge them. The same value applies to both CGB and GBA unless the table lists a difference.
 
-| Reading | vibeEmu `e13b3f2` | SameBoy 1.0.2 | Gambatte `631fcd1` |
+| Reading | vibeEmu | SameBoy 1.0.2 | Gambatte `631fcd1` |
 | --- | --- | --- | --- |
 | HBlank, SCAN / NEXT / TOP | CGB `07C8 3C53 5659`, GBA `07C8 AAC4 5659` | `5F7D AAC4 FDBA` | `9B3A 3F1D 9B3A` |
 | Frame start, ROW0 / ROW1 | `4A4A 4A4A` | `3037 3037` | `4A4A 4A4A` |
 | WORD DMA | Ten columns on CGB, eight on GBA | Eight on both | No dashes |
 | SLOT, each scene | `Y 4F49` | `N 0F66` | `Y 4F49` |
 | WX, all sent `PASS TIME WX` | Four matching pictures | Extra 8 × 64 bar on EDGE 0E | Four matching pictures |
+| TOP 01, row 286 | `08`, left dash | `06`, no dash | `08`, left dash |
 
-- [vibeEmu e13b3f2](https://github.com/vulcandth/vibeEmu/commit/e13b3f2531a078df3853a4c0b8f203e743f250b1) includes the [WX fix](https://github.com/vulcandth/vibeEmu/pull/476). Models were CGB 0/A/B/C/D/E, AGB0 and AGB.
+- [vibeEmu e13b3f2](https://github.com/vulcandth/vibeEmu/commit/e13b3f2531a078df3853a4c0b8f203e743f250b1) includes the [WX fix](https://github.com/vulcandth/vibeEmu/pull/476). We used this build for the first four tests and [14216ea](https://github.com/vulcandth/vibeEmu/commit/14216eafbca1cdc1dc8f59a5309224b4a2993861) for TOP 01. Models were CGB 0/A/B/C/D/E, AGB0 and AGB.
 - [SameBoy 1.0.2](https://github.com/LIJI32/SameBoy/tree/5b883465370bc7ad5a3576d26e7cee2ec553d3a0) ran CGB 0/A/B/C/D/E, AGB-A and Game Boy Player A. The last two share the AGB-A model.
 - Gambatte `631fcd10d32d95a78dc4418fac168997ad33561a` was the core used for the BizHawk 2.5.2 Pokémon Yellow replay. We used CGB and AGB boot settings and read the outgoing byte at the start of each transfer. That checks the ROM’s output but says nothing about link timing.
 
@@ -173,9 +174,20 @@ The test retains slots 8 and 9 (`0C 60 20 23` and `0C 58 21 23`), hides the othe
 
 Measurement v1 SHA-256 is `315cb12fe74fc138bfb5527f7c78aafbcdd6f955d1bf5fc8c4a120cc8bfa30cc`.
 
-| Emulator | Models | Serial output |
+The MBC3000 readback matched the measurement ROM byte for byte. The [console readings](../tests/ppu/oam_dma_top_edge_sprite_pixels/#console-results) come from photos of the measurement screen, without a serial capture. Photo IDs were `1000009678.jpg` (GBA), `image-1797058389233.jpg` (CGB B), `image-1797058428932.jpg` (CGB C) and `image-1797058487212.jpg` (CGB D). All four show `08` and the left sprite alone at 286. This supports vibeEmu’s interpretation of the Silver scene. The test isolates two sprites and cannot establish the rest of the game frame.
+
+| Emulator | Models | Measurement serial output |
 | --- | --- | --- |
 | [vibeEmu 14216ea](https://github.com/vulcandth/vibeEmu/commit/14216eafbca1cdc1dc8f59a5309224b4a2993861) | CGB 0/A/B/C/D/E, AGB0, AGB | `TOP 01 00 06 08 0B 0B 08 06` |
 | [SameBoy 1.0.2](https://github.com/LIJI32/SameBoy/tree/5b883465370bc7ad5a3576d26e7cee2ec553d3a0) | CGB 0/A/B/C/D/E, AGB-A, Game Boy Player A | `TOP 01 00 06 08 0B 0B 06 06` |
+| [Gambatte 631fcd1](https://github.com/pokemon-speedrunning/gambatte-speedrun/tree/631fcd10d32d95a78dc4418fac168997ad33561a) | CGB, AGB | `TOP 01 00 06 08 0B 0B 08 06` |
 
-We used the CGB0 boot ROM on CGB 0, the CGB boot ROM on A–E, the AGB0 boot ROM on AGB0 and the AGB boot ROM on the other Advance profiles. All eight profiles within each emulator produced the same image. The guide shows the two AGB framebuffers in black and white. Gambatte's result above refers to the game replay only.
+We used the CGB0 boot ROM on CGB 0, the CGB boot ROM on A–E and Gambatte CGB, the AGB0 boot ROM on AGB0 and the AGB boot ROM on the other Advance profiles. For TOP 01 we rebuilt Gambatte on Linux. We added `src/interrupter.cpp` and `src/mem/huc3.cpp` to the BizHawk Makefile, included `../common` and parenthesized the type in `sizeof(gambatte::uint_least32_t)` in `GB::blitTo`.
+
+| [vibeEmu measurement](../tests/ppu/oam_dma_top_edge_sprite_pixels/reference/vibe.png) | [SameBoy measurement](../tests/ppu/oam_dma_top_edge_sprite_pixels/reference/sameboy.png) |
+| --- | --- |
+| Left dash at the top and on 286 | No dash at the top or on 286 |
+
+Verifier v1 SHA-256 is `e19b883d9a982404f4ae876c55e90c3e89ef22be64d335fac50dcd08d2d65b3a`. All eight vibeEmu profiles and both Gambatte modes sent `PASS TIME TOP` and matched the pass picture. All eight SameBoy profiles sent `FAIL TIME TOP` and matched the example failure picture. Each comparison covered all 23,040 pixels.
+
+In separate vibeEmu CGB C runs, changing any one of the seven expected bytes (fault flag and six counts) produced `FAIL TIME TOP`. Making the left stripe transparent kept `PASS TIME TOP` but changed 45 pixels. This is why the verifier requires a picture check.
