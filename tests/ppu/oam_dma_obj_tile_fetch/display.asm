@@ -72,6 +72,9 @@ ClearVram:
     ret
 
 Markers:
+IF DEF(SOURCE_PROBE)
+    jp SourceMarkers
+ELSE
     ; Patterns read the same with X flip. The X bytes $48 and $50
     ; become Y-flipped attributes if the fetch sees a position word.
     ; Mark row 2 (7 - 5) for the early position words, and row 5 for
@@ -91,15 +94,25 @@ Markers:
         ENDC
     ENDR
     ret
+ENDC
 
 Draw:
     ld hl,MAP+7*32+3
     ld de,Spaces
     call Text
+IF DEF(SOURCE_PROBE)
+    call MaskSetupLines
+ENDC
     ld hl,MAP
+IF DEF(BUS_VERIFIER)
+    call CheckTiming
+    ld hl,MAP+1
+    ld de,Title
+ELSE
     ld de,Title
     ld a,[wFault]
     and a
+ENDC
     jr z,.ok
     ld de,Error
 .ok:
@@ -135,6 +148,15 @@ Keys:
     ret z
     ld [hl],a
 Header:
+IF DEF(BUS_VERIFIER)
+    ld hl,MAP+15*32
+    ld a,[wPage]
+    add 'A'
+    jp Glyph
+
+Title: db "TIME PASS",0
+Error: db "TIME FAIL",0
+ELSE
     ld hl,MAP+8
     ld a,[wPage]
     add 'A'
@@ -152,13 +174,29 @@ Header:
     ld a,b
     jp HexByte
 
+IF DEF(SOURCE_PROBE)
+Title: db "MAP",0
+ELSE
 Title: db "BUS",0
+ENDC
 Error: db "ERR",0
+ENDC
+IF DEF(SOURCE_PROBE)
+Busy: db "RUN",0
+ELSE
 Busy: db "WAIT",0
+ENDC
 Spaces: db "    ",0
 Labels: db "CTRL",0,"118",0,"122",0,"126",0,"130",0,"134",0
 Game: db "GAME",0
 
 SECTION "OBJ fetch font", ROM0[$2100]
-Font: INCBIN "build/font.bin"
+Font:
+IF DEF(SOURCE_PROBE)
+    ; Only use glyphs through U, so signed BG tiles stay in $9000..$97ff.
+    ; The usual extended alphabet would overwrite OBJ tiles $80..$93.
+    INCBIN "build/font.bin",0,128*16
+ELSE
+    INCBIN "build/font.bin"
+ENDC
 FontEnd:

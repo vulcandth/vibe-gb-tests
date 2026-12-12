@@ -1,45 +1,73 @@
 # Sprite tile fetch during OAM DMA
 
-Which graphics does the Game Boy draw if a transfer to sprite memory starts after the PPU has selected two sprites but before it has fetched all their graphics? **BUS 01** marks the possible sources with different dashes. It recreates two [Pokémon Crystal scenes](../../../dev/#sprite-tile-fetch) using original tiles.
+The Game Boy has already chosen two sprites for the line when the CPU starts a transfer to sprite memory (OAM). Which graphics reach the screen? BUS 01 recreates two [Pokémon Crystal scenes](../../../dev/#sprite-tile-fetch) with original dash patterns.
 
-## Record a result
+## Verify BUS 01
 
-Run `oam_dma_obj_tile_fetch_measure-v1-cgb-agb.gbc`. This is a measurement ROM. We have no console results yet.
+Run `oam_dma_obj_tile_fetch_verify-v1-cgbBCD-agb.gbc` in CGB mode. Look for **TIME PASS** and compare **both pages** with the row for your console. The page letter is at the bottom left. Press **Right** for B and **Left** for A.
 
-1. Wait for **BUS A**. Photograph the entire screen, including the bottom **GAME** row.
-2. Press **Right** for **BUS B** and take a second photo. **Left** returns to A.
-3. Report the model and revision. Keep both photos even if a row is empty or the title says **ERR**.
-
-On A, look near the left edge. On B, look just left of the labels. **CTRL** should show two long dashes side by side, repeated on two lines. It runs without an overlapping transfer. The five numbered rows move the transfer by one CPU machine cycle at a time. Each runs twice to make the marks easier to see.
-
-**GAME** runs once on the original scanline, line 129. Compare it with **126**, which uses the same launch time higher up the screen. Check each sprite separately. A long dash is six pixels wide, a short dash is four, and a split dash has two pairs of pixels with a gap. A blank is also a useful result.
-
-## Emulator predictions
-
-| Emulator settings | A | B |
+| Console | A | B |
 | --- | --- | --- |
-| vibeEmu CGB | ![A, GAME long and short](reference/cgb-a.png) | ![B, GAME split and short](reference/cgb-b.png) |
-| vibeEmu AGB and all SameBoy models tested | ![A, GAME long and short](reference/agb-a.png) | ![B, GAME two short](reference/agb-b.png) |
-| Gambatte CGB and AGB | ![A, GAME long and blank](reference/gambatte-a.png) | ![B, GAME both blank](reference/gambatte-b.png) |
+| CGB B, C or D | ![A, four small strokes at 118](reference/verify-cgb-a.png) | ![B, only the right sprite remains below CTRL](reference/verify-cgb-b.png) |
+| GBA | ![A, split right marker at 122](reference/verify-gba-a.png) | ![B, two short dashes at GAME](reference/verify-gba-b.png) |
 
-All three emulators show **0505** on both pages. Those numbers measure drawing time. Only the picture tells us which graphics appeared. [Builds, trace and controls](../../../dev/#sprite-tile-fetch)
+On A, check **118** closely. Each line has four small strokes. On B, check the **left** half of each pair below CTRL. It stays blank on CGB and has ink on GBA. A missing or extra mark fails the test even if the timing passes.
 
-## How it works
+The ROM sends `PASS TIME BUS` if all four timing sweeps are valid and each counts five reads during drawing. Otherwise it shows **TIME FAIL** and sends `FAIL TIME BUS`. The CPU cannot check the finished picture.
 
-The transfer copies the same list already in OAM. Slots 8 and 9 contain the visible sprites. The first eight slots put other data on the OAM bus during the transfer. The normal sprite tiles draw long dashes. The competing tile numbers draw short ones. A split dash marks a fetch that used an earlier sprite’s Y and X coordinates as the tile number and flags.
+## Console results
 
-The labels 118–134 give the decimal dot on the target line when vibeEmu finishes the write to `FF46`. The ROM runs at normal speed with the window starting at the left edge. It uses the same positions as the trace on GAME. On higher lines it moves the two sprites up and hides the earlier entries, preserving their marker pattern.
+We ran `oam_dma_obj_tile_fetch_measure-v1-cgb-agb.gbc` on an MBC3000. All four consoles showed **0505** on BUS A and BUS B. The two lines for each numbered trial agreed. GAME matched 126. The GBA operator reported no flicker and separately confirmed A’s CTRL, 118 and 122 by eye.
 
-## Timing and serial output
+Each cell lists the two sprites from left to right. **L** is one long dash, **S** one short dash, **D** two small strokes separated by a gap, and **–** a blank.
 
-On line 129, the ROM reads STAT once per frame at 16 successive offsets four dots apart. The two hex bytes in the title count how many reads fell in drawing mode, first for the control and then for the transfer at dot 126. **ERR** means a sweep failed to start in mode 3, end in mode 0 or make a single clean transition.
+| Page | CTRL | 118 | 122 | 126 | 130 | 134 | GAME |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| CGB, page A | LL | DD | LS | LS | LD | LD | LS |
+| CGB, page B | LL | –D | –S | –S | –D | –D | –S |
+| GBA, page A | LL | DD | LD | LS | LS | LD | LS |
+| GBA, page B | LL | DD | SD | SS | DS | DD | SS |
 
-The ROM sends one ASCII line ending in LF. The five hex bytes after `BUS 01` are the error flag, A control, A transfer, B control and B transfer. The emulator runs produced the following line.
+Here A and B name pages. The CGB rows apply to all three measured revisions. The exact GBA CPU revision is unknown.
 
-```text
-BUS 01 00 05 05 05 05
-```
+| Console | Photo ID for A | Photo ID for B |
+| --- | --- | --- |
+| CGB B | 1797111318585 | 1797111325437 |
+| CGB C | 1797111350680 | 1797111359844 |
+| CGB D | 1797111402312 | 1797111408971 |
+| GBA | 1797111138253 | 1797111148712 |
 
-Allow 15 seconds for the line and `C200=A5`. The same five bytes are at `C201–C205`. Page `C206` is 0 for A or 1 for B. Wait two displayed frames after completion. Capture A, hold Right for three frames, release for three and capture B.
+The photos show the measurement ROM. We [reconstructed the verifier pictures](check_verifier.py) from the visible shapes, the tile masks and the verifier font. We did not capture console serial data or individual LCD pixels. [Measurement hash and emulator runs](../../../dev/#sprite-tile-fetch)
 
-[Timing code](main.asm) · [Display](display.asm) · [Capture decoder](check_capture.py)
+## How BUS 01 works
+
+CTRL draws without an overlapping transfer. The five numbered trials move the transfer by one CPU machine cycle each. The labels give the decimal dot at which vibeEmu finishes writing `FF46`. GAME runs once on line 129 at the same launch time as 126.
+
+The transfer copies the list already in OAM. Slots 8 and 9 supply the two selected sprites. An ordinary fetch gives a long dash. Earlier slots put competing words on the bus. Their tile numbers can give short dashes. Reading a Y coordinate and X coordinate as a tile number and flags can give a split dash. Several byte combinations can give the same picture. A blank alone cannot tell us whether the fetch happened.
+
+## MAP 01
+
+Run `oam_dma_obj_tile_source_measure-v1-cgb-agb.gbc`. Photograph **MAP A**, press **Right**, then photograph **MAP B**. Include the bottom GAME row and the title on both. Report the console revision and any flicker. This follow-up has no hardware verdict yet.
+
+Both pages use BUS B’s positions. On **MAP A**, every row of every sprite tile in both VRAM banks has ink. A different tile, vertical flip or bank can no longer produce an entirely transparent row. On **MAP B**, every word in the first eight OAM slots also contains the same two bytes, `00 09`. If only B restores the left mark, the preceding data matters. If both stay blank, choosing a different intact tile row alone cannot explain it.
+
+| Shape within one sprite | Tile numbers in decimal |
+| --- | --- |
+| Long | 32, 33 |
+| Short | 4–7, 12–15 |
+| Split | 0, 60, 68, 76, 84 |
+| One dot at each end | 9, 72, 80 |
+| Two dots at each end | 255 |
+| Solid | All others |
+
+[MAP tile patterns and setup](source.asm) · [Emulator predictions](../../../dev/#map-01)
+
+## Timing and automation
+
+On line 129 each sweep samples STAT once per frame at 16 offsets four dots apart. The measurement title counts mode 3 reads for CTRL and the transfer at 126 in hex. **ERR** means the sweep did not start in mode 3, end in HBlank or make a single transition.
+
+Each ROM sends one ASCII line ending in LF. The measurement lines start with `BUS 01` or `MAP 01` followed by five hex bytes. For example, `BUS 01 00 05 05 05 05` reports no error, then A control, A transfer, B control and B transfer.
+
+Allow 15 seconds for the line and `C200=A5`. A timeout is incomplete. The five bytes are at `C201–C205` in all builds. Page `C206` is 0 for A or 1 for B. Wait two displayed frames, capture A, hold Right for three frames, release for three and capture B.
+
+[Timing code](main.asm) · [Display](display.asm) · [Measurement decoder](check_capture.py)

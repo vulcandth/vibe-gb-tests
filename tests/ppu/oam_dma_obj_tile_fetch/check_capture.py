@@ -1,23 +1,27 @@
-"""Read BUS 01 serial, RAM and pixels from tools/run_sameboy.c."""
+"""Read BUS 01 and MAP 01 serial, RAM and pixels from tools/run_sameboy.c."""
 import argparse
 from pathlib import Path
 
 LABELS = ("CTRL", "118", "122", "126", "130", "134", "GAME")
-MARKS = {0x7e: "long", 0x3c: "short", 0x66: "split", 0: "blank"}
+MARKS = {0x7e: "long", 0x3c: "short", 0x66: "split", 0: "blank",
+         0x81: "end dots", 0xc3: "end pairs", 0xff: "solid"}
 
 
 def decode(prefix):
     ram = prefix.with_suffix(".bin").read_bytes()
     if len(ram) < 7 or ram[0] != 0xa5 or ram[6] > 1:
         raise ValueError("incomplete C200 report or unknown page")
-    line = "BUS 01 " + ram[1:6].hex(" ").upper() + "\n"
-    if prefix.with_suffix(".serial").read_bytes() != line.encode("ascii"):
+    serial = prefix.with_suffix(".serial").read_bytes()
+    source = serial.startswith(b"MAP 01 ")
+    tag = "MAP 01 " if source else "BUS 01 "
+    line = tag + ram[1:6].hex(" ").upper() + "\n"
+    if serial != line.encode("ascii"):
         raise ValueError("serial line differs from the RAM report")
     print(line, end="")
     pixels = prefix.with_suffix(".pix").read_bytes()
     if len(pixels) != 160 * 144 or not set(pixels) <= {0, 31}:
         raise ValueError("expected 160 × 144 monochrome pixels in 5-bit shades")
-    x = (16, 64)[ram[6]]
+    x = 64 if source or ram[6] else 16
     print("Page", "AB"[ram[6]])
 
     def pair(y):

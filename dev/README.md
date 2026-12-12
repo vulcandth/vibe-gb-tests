@@ -14,8 +14,9 @@ These are verifier runs. The test guides give the console readings used to judge
 | SLOT, each scene | `Y 4F49` | `N 0F66` | `Y 4F49` |
 | WX, all sent `PASS TIME WX` | Four matching pictures | Extra 8 × 64 bar on EDGE 0E | Four matching pictures |
 | TOP 01, row 286 | `08`, left dash | `06`, no dash | `08`, left dash |
+| BUS 01, all sent `PASS TIME BUS` | A 118 starts long. Page B has an extra sprite on CGB. | A 118 starts long. GBA pattern on page B. | No right sprite below CTRL on A. Neither sprite below CTRL on B. |
 
-- [vibeEmu e13b3f2](https://github.com/vulcandth/vibeEmu/commit/e13b3f2531a078df3853a4c0b8f203e743f250b1) includes the [WX fix](https://github.com/vulcandth/vibeEmu/pull/476). We used this build for the first four tests and [14216ea](https://github.com/vulcandth/vibeEmu/commit/14216eafbca1cdc1dc8f59a5309224b4a2993861) for TOP 01 and the BUS 01 measurements below. Models were CGB 0/A/B/C/D/E, AGB0 and AGB.
+- [vibeEmu e13b3f2](https://github.com/vulcandth/vibeEmu/commit/e13b3f2531a078df3853a4c0b8f203e743f250b1) includes the [WX fix](https://github.com/vulcandth/vibeEmu/pull/476). We used this build for the first four tests and [14216ea](https://github.com/vulcandth/vibeEmu/commit/14216eafbca1cdc1dc8f59a5309224b4a2993861) for TOP 01 and the original BUS 01 measurements. We reran the BUS verifier on [4959caa](https://github.com/vulcandth/vibeEmu/commit/4959caa19868c57faac3321a68eda5c066fe95e0). Models were CGB 0/A/B/C/D/E, AGB0 and AGB.
 - [SameBoy 1.0.2](https://github.com/LIJI32/SameBoy/tree/5b883465370bc7ad5a3576d26e7cee2ec553d3a0) ran CGB 0/A/B/C/D/E, AGB-A and Game Boy Player A. The last two share the AGB-A model.
 - Gambatte `631fcd10d32d95a78dc4418fac168997ad33561a` was the core used for the BizHawk 2.5.2 Pokémon Yellow replay. We used CGB and AGB boot settings and read the outgoing byte at the start of each transfer. That checks the ROM’s output but says nothing about link timing.
 
@@ -229,6 +230,30 @@ python3 "$check" build/bus-b
 
 The decoder checks the serial line against RAM and reports the two sprites from left to right on each trial. It prints any unfamiliar eight-pixel pattern as hex. Keep the full picture to catch changes outside these positions.
 
-All [18 settings](#emulator-results) gave `BUS 01 00 05 05 05 05`. In the [six distinct pictures](../tests/ppu/oam_dma_obj_tile_fetch/#emulator-predictions), both repeats match and the 126 and GAME pairs agree. On page B, vibeEmu CGB shows a split left dash on GAME. Both vibeEmu Advance settings and all eight SameBoy settings show a short left dash. Gambatte leaves both positions blank. These are predictions.
+The measurement ROM gave `BUS 01 00 05 05 05 05` on all [18 settings](#emulator-results). All passed the timing verifier. None matched the [console pictures](../tests/ppu/oam_dma_obj_tile_fetch/#console-results) on both pages across both models. Each pair below links to the original measurement capture. Both repeats agreed and GAME matched 126.
+
+| Settings | Page A | Page B |
+| --- | --- | --- |
+| vibeEmu CGB | [118 starts long](../tests/ppu/oam_dma_obj_tile_fetch/reference/cgb-a.png) | [GAME split, short](../tests/ppu/oam_dma_obj_tile_fetch/reference/cgb-b.png) |
+| vibeEmu Advance and all SameBoy settings | [118 starts long](../tests/ppu/oam_dma_obj_tile_fetch/reference/agb-a.png) | [GAME short, short](../tests/ppu/oam_dma_obj_tile_fetch/reference/agb-b.png) |
+| Gambatte | [GAME long, blank](../tests/ppu/oam_dma_obj_tile_fetch/reference/gambatte-a.png) | [GAME both blank](../tests/ppu/oam_dma_obj_tile_fetch/reference/gambatte-b.png) |
+
+The GBA GAME pairs agree with vibeEmu and SameBoy on both layouts. This gives a controlled result for the two disputed sprite fetches. It does not resolve alignment of the full video frames. Only A 118 differs on the Advance profiles. On CGB, vibeEmu also draws an extra left marker on every transfer row of B.
 
 In temporary AGB builds on vibeEmu, redirecting the timed DMA writes to HRAM made every pair match CTRL. Replacing the first eight slots’ tile numbers with a blank tile removed the short dashes on GAME while preserving the control. Neither change altered the serial readings. Sampling LY instead of STAT produced `BUS 01 01 00 00 00 00` and the ERR header.
+
+For the verifier, the same LY substitution produced `FAIL TIME BUS`. Redirecting the launch to HRAM produced `PASS TIME BUS` with two long dashes everywhere. It fails the picture check.
+
+## MAP 01
+
+[MAP 01](../tests/ppu/oam_dma_obj_tile_fetch/#map-01) measurement v1 SHA-256 `9cc07f49138109d824b863351114d7a4f00e8fb04f0a5c88dda8f84c1f4bc534`. Use the BUS capture commands above with `oam_dma_obj_tile_source_measure-v1-cgb-agb.gbc`. The decoder picks the sprite positions from the serial prefix and page byte.
+
+The CGB BUS B fetches occur at mode 3 dots 89 and 108 in vibeEmu. On the 126 trial that means 10 and 15 DMA writes have completed. The left sprite disappears on the consoles at all five launch times. A different whole OAM word can explain a change of shape, but BUS leaves many rows transparent. MAP fills those rows. A priority window hides setup lines and leaves color zero behind both sprites on each sample line.
+
+These are emulator predictions. We used the same 18 model settings as BUS, with a local change on vibeEmu `4959caa` that selects OAM word zero one dot before the first DMA write in native normal speed. This change affects BUS A 118. MAP starts its sprite fetches later. All settings gave `MAP 01 00 05 05 05 05`. CTRL was two long dashes. L means long, S short, D split and E two pixels at each end of one sprite.
+
+| Model | MAP A in order 118, 122, 126, 130, 134, GAME | MAP B below CTRL |
+| --- | --- | --- |
+| vibeEmu CGB | SD SS DS DD SD DS | DD |
+| vibeEmu Advance and SameBoy | DD SD SS DS DD SS | DD |
+| Gambatte | EE EE EE EE EE EE | EE |

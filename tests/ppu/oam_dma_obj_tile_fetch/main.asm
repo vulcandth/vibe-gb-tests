@@ -264,18 +264,65 @@ Seed:
 
 ; Two 8x8 sprites in slots 8 and 9. The preceding entries supply the
 ; competing words. Entries after slot 9 are zero and outside the sweep.
+MACRO crystal_right_layout
+    db 76,72,4,9, 76,80,5,9, 84,72,6,9, 84,80,7,9
+    db 60,72,12,9, 60,80,13,9, 68,72,14,9, 68,80,15,9
+    db 140,72,32,9, 140,80,33,9
+ENDM
+
 LayoutA:
+IF DEF(SOURCE_PROBE)
+    ; MAP A retains the original BUS B scene.
+    crystal_right_layout
+LayoutB:
+    REPT 8
+        db 0,9,0,9
+    ENDR
+    db 140,72,32,9, 140,80,33,9
+ELSE
     db 76,72,4,9, 76,80,5,9, 84,72,6,9, 84,80,7,9
     db 60,72,60,9, 60,80,61,9, 68,72,62,9, 68,80,63,9
     db 140,32,68,$29, 140,24,69,$29
 LayoutB:
-    db 76,72,4,9, 76,80,5,9, 84,72,6,9, 84,80,7,9
-    db 60,72,12,9, 60,80,13,9, 68,72,14,9, 68,80,15,9
-    db 140,72,32,9, 140,80,33,9
+    crystal_right_layout
 
+ENDC
 ASSERT LayoutB-LayoutA == 40
 ASSERT @-LayoutB == 40
 
+IF DEF(BUS_VERIFIER)
+; The CPU can only check STAT. The two live pages independently test pixels.
+; Return Z iff all four sweeps were valid and each had five mode 3 samples.
+CheckTiming:
+    ld a,[wFault]
+    and a
+    ret nz
+    ld hl,wCounts
+    ld b,4
+.loop:
+    ld a,[hli]
+    cp 5
+    ret nz
+    dec b
+    jr nz,.loop
+    ret
+
+Report:
+    call CheckTiming
+    ld de,PassLine
+    jr z,.send
+    ld de,FailLine
+.send:
+    ld a,[de]
+    inc de
+    call SendByte
+    ld a,[de]
+    and a
+    jr nz,.send
+    ret
+PassLine: db "PASS TIME BUS",10,0
+FailLine: db "FAIL TIME BUS",10,0
+ELSE
 Report:
     ld de,Prefix
 .send:
@@ -297,7 +344,12 @@ Report:
     jr nz,.loop
     ld a,10
     jp SendByte
+IF DEF(SOURCE_PROBE)
+Prefix: db "MAP 01",0
+ELSE
 Prefix: db "BUS 01",0
+ENDC
+ENDC
 
 INCLUDE "tests/ppu/oam_dma_obj_tile_fetch/display.asm"
 INCLUDE "lib/text.asm"

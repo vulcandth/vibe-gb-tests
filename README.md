@@ -1,6 +1,6 @@
 # vibe-gb-tests
 
-Six Game Boy Color sprite and window tests. Five have measurements from CGB B, CGB C, CGB D and a Game Boy Advance in CGB mode. We’re collecting results for BUS 01.
+Six Game Boy Color sprite and window tests with results from CGB B, CGB C, CGB D and a Game Boy Advance in CGB mode. A follow-up measurement, MAP 01, is ready for hardware testing.
 
 | Test | What it measures | Expected result |
 | --- | --- | --- |
@@ -9,11 +9,12 @@ Six Game Boy Color sprite and window tests. Five have measurements from CGB B, C
 | [Sprite selection as OAM DMA ends](tests/ppu/oam_dma_release_sprite_selection/) | Can a single sprite delay HBlank as the transfer finishes? | `PASS SLOT`. All three scenes show `Y 4F49`. |
 | [Window trigger timing](tests/ppu/window_wx_trigger_timing/) | Does the window start if the CPU changes WX by one pixel at the left edge? | `TIME PASS`, left blocks on WX00 and WX01, a right block on WX02 and only a short bar on EDGE 0E. |
 | [Top-edge sprites as OAM DMA ends](tests/ppu/oam_dma_top_edge_sprite_pixels/) | Which of two sprites can appear on the second scanline when DMA ends during sprite selection? | `TIME PASS`, a tiny dash at the top and a left dash alone on row 286. Row 282 shows both, row 290 neither. |
-| [Sprite tile fetch during OAM DMA](tests/ppu/oam_dma_obj_tile_fetch/) | Which graphics appear when DMA starts after sprite selection? | Measurement only. Photograph BUS A, then press Right and photograph BUS B. |
+| [Sprite tile fetch during OAM DMA](tests/ppu/oam_dma_obj_tile_fetch/) | Which graphics appear when DMA starts after sprite selection? | `TIME PASS` and both pictures. On page B, GAME shows one short dash on CGB and two on GBA. |
+| [MAP 01 follow-up](tests/ppu/oam_dma_obj_tile_fetch/#map-01) | Does the missing dash return when every tile row has ink? | Measurement only. Photograph MAP A, press Right and photograph MAP B. |
 
 ## Choose a ROM
 
-Get the [latest release](https://github.com/vulcandth/vibe-gb-tests/releases/latest). For **TOP 01** and **BUS 01**, use the `test-roms` artifact from the [build on main](https://github.com/vulcandth/vibe-gb-tests/actions/workflows/ci.yml?query=branch%3Amain). Version 1.0.0 predates both tests.
+Get the [latest release](https://github.com/vulcandth/vibe-gb-tests/releases/latest). For **TOP 01**, **BUS 01** and **MAP 01**, use the `test-roms` artifact from the [build on main](https://github.com/vulcandth/vibe-gb-tests/actions/workflows/ci.yml?query=branch%3Amain). Version 1.0.0 predates all three.
 
 - **`vibe-gb-tests-verify.zip`** checks your results against the consoles. Each ROM sends a one-line serial verdict. **If the display says `TIME PASS`, check the picture too.** The CPU can measure timing but cannot read the finished picture.
 - **`vibe-gb-tests-measure.zip`** gives the underlying readings and lets you explore individual cases. Use it to investigate a mismatch or test another hardware revision.
@@ -31,9 +32,9 @@ Results cover CGB and GBA. **Pass** includes any required pictures.
 | Sprite selection | Pass | `N 0F66` in all three scenes | Pass |
 | Window trigger | Pass | Extra long bar on `EDGE 0E` | Pass |
 | Top-edge sprites | Pass | No top dash. Row 286 reads `06` and has no dashes. | Pass |
-| Sprite tile fetch, BUS B on GAME | Split and short on CGB, two short on AGB | Two short | Both blank |
+| Sprite tile fetch | Extra ink at A 118 and on CGB page B | Extra ink at A 118. Both models draw the GBA pattern on B. | Missing dashes on both pages |
 
-[BUS 01](tests/ppu/oam_dma_obj_tile_fetch/#emulator-predictions) lists predictions until we have console measurements. We used vibeEmu `e13b3f2` for the first four tests and `14216ea` for the last two. The [WX fix in PR #476](https://github.com/vulcandth/vibeEmu/pull/476) moved the WX00 block from right to left. The earlier build and SameBoy passed the timing check despite [different picture errors](dev/#window-trigger).
+We used vibeEmu `e13b3f2` for the first four tests, `14216ea` for TOP 01 and `4959caa` for BUS 01. [BUS 01 results](tests/ppu/oam_dma_obj_tile_fetch/#console-results) show how all three emulators can pass the timing check while drawing different pictures. The [WX fix in PR #476](https://github.com/vulcandth/vibeEmu/pull/476) moved the WX00 block from right to left. The earlier build and SameBoy passed the timing check despite [different picture errors](dev/#window-trigger).
 
 We ran CGB 0/A/B/C/D/E in both vibeEmu and SameBoy. We also ran AGB0 and AGB in vibeEmu, AGB-A and Game Boy Player A in SameBoy, and the BizHawk 2.5.2 Gambatte core in CGB and AGB modes. [Exact readings and builds](dev/#emulator-results)
 
