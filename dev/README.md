@@ -1,6 +1,6 @@
 # Emulator runs and development notes
 
-[Choose a test](../README.md) · [Capture with SameBoy](#capture-with-sameboy) · [HBlank](#hblank) · [Frame start](#frame-start-and-sprite-fetch) · [Sprite selection](#sprite-selection) · [Window trigger](#window-trigger) · [Top-edge sprites](#top-edge-sprites)
+[Choose a test](../README.md) · [Capture with SameBoy](#capture-with-sameboy) · [HBlank](#hblank) · [Frame start](#frame-start-and-sprite-fetch) · [Sprite selection](#sprite-selection) · [Window trigger](#window-trigger) · [Top-edge sprites](#top-edge-sprites) · [Sprite tile fetch](#sprite-tile-fetch)
 
 ## Emulator results
 
@@ -15,7 +15,7 @@ These are verifier runs. The test guides give the console readings used to judge
 | WX, all sent `PASS TIME WX` | Four matching pictures | Extra 8 × 64 bar on EDGE 0E | Four matching pictures |
 | TOP 01, row 286 | `08`, left dash | `06`, no dash | `08`, left dash |
 
-- [vibeEmu e13b3f2](https://github.com/vulcandth/vibeEmu/commit/e13b3f2531a078df3853a4c0b8f203e743f250b1) includes the [WX fix](https://github.com/vulcandth/vibeEmu/pull/476). We used this build for the first four tests and [14216ea](https://github.com/vulcandth/vibeEmu/commit/14216eafbca1cdc1dc8f59a5309224b4a2993861) for TOP 01. Models were CGB 0/A/B/C/D/E, AGB0 and AGB.
+- [vibeEmu e13b3f2](https://github.com/vulcandth/vibeEmu/commit/e13b3f2531a078df3853a4c0b8f203e743f250b1) includes the [WX fix](https://github.com/vulcandth/vibeEmu/pull/476). We used this build for the first four tests and [14216ea](https://github.com/vulcandth/vibeEmu/commit/14216eafbca1cdc1dc8f59a5309224b4a2993861) for TOP 01 and the BUS 01 measurements below. Models were CGB 0/A/B/C/D/E, AGB0 and AGB.
 - [SameBoy 1.0.2](https://github.com/LIJI32/SameBoy/tree/5b883465370bc7ad5a3576d26e7cee2ec553d3a0) ran CGB 0/A/B/C/D/E, AGB-A and Game Boy Player A. The last two share the AGB-A model.
 - Gambatte `631fcd10d32d95a78dc4418fac168997ad33561a` was the core used for the BizHawk 2.5.2 Pokémon Yellow replay. We used CGB and AGB boot settings and read the outgoing byte at the start of each transfer. That checks the ROM’s output but says nothing about link timing.
 
@@ -191,3 +191,44 @@ We used the CGB0 boot ROM on CGB 0, the CGB boot ROM on A–E and Gambatte CGB, 
 Verifier v1 SHA-256 is `e19b883d9a982404f4ae876c55e90c3e89ef22be64d335fac50dcd08d2d65b3a`. All eight vibeEmu profiles and both Gambatte modes sent `PASS TIME TOP` and matched the pass picture. All eight SameBoy profiles sent `FAIL TIME TOP` and matched the example failure picture. Each comparison covered all 23,040 pixels.
 
 In separate vibeEmu CGB C runs, changing any one of the seven expected bytes (fault flag and six counts) produced `FAIL TIME TOP`. Making the left stripe transparent kept `PASS TIME TOP` but changed 45 pixels. This is why the verifier requires a picture check.
+
+## Sprite tile fetch
+
+[BUS 01](../tests/ppu/oam_dma_obj_tile_fetch/) measurement v1 SHA-256 `c340249de702b547387a07875668c06f6b508006460a95ade323cd561f17b3c9`.
+
+In [Pokémon Crystal, TASVideos 6395S](https://tasvideos.org/6395S), 40 of the 60 non-startup samples where Gambatte alone differs touch lines 128–130. Two examples on line 129 appear to give opposite answers in the [Game Boy Player recording](https://www.youtube.com/watch?v=Q7z9mKgr00w).
+
+| Page | Input sample | Sprite X positions on screen | Disputed pixels | Recording |
+| --- | ---: | --- | --- | --- |
+| A | 31,355 | 16 and 24 | 7 at X 24–31 | Two dark/light pixels favor Gambatte, but eight outside the disputed area also differ. Alignment is uncertain. |
+| B | 44,378 | 64 and 72 | 10 at X 67–76 | All ten favor vibeEmu and SameBoy. No other dark/light pixels differ. |
+
+We replayed the inputs from power-on through sample 44,384 on AGB with RTC divisor offset −90. The cartridge SHA-1 was `f4cd194bdee0d04ca4eac29e09b8e4e9d818c133`. We used the same core versions and boot images as [TOP 01](#top-edge-sprites). The vibeEmu driver linked the release core built for PR #477, whose emulation code matches `14216ea`. Both disagreements reproduced. Each line below gives the frame CRC-32 over 160 × 144 little-endian RGB555 values stored as 32-bit words, red in the low bits.
+
+| Sample | vibeEmu and SameBoy | Gambatte |
+| --- | --- | --- |
+| 31,355 | `1982529B` | `8670084C` |
+| 44,378 | `A214BDCA` | `334A5FD0` |
+
+In both samples the game writes `C4` to `FF46` at PC `FF82`. In vibeEmu the store completes 46 dots into mode 3 on line 129, at dot 126. The PPU has already selected slots 8 and 9. The window is on, LCDC is `E3`, WX is 7 and WY, SCX and SCY are zero. For both samples all 160 pre-transfer OAM bytes in vibeEmu and SameBoy match Gambatte’s post-transfer dump. A final OAM dump cannot tell us what the PPU read during the copy.
+
+The GAME trial keeps the first ten OAM entries, normal speed, register settings, transfer source and launch timing. All later entries are hidden. Slots 8 and 9 swap left/right order between layouts. The numbered trials move the launch by up to two machine cycles either way. We checked the `FF82` completion times in vibeEmu. The labels are emulator coordinates, with no claim to a physical dot measurement.
+
+### Reproduce the comparison
+
+After [building the driver](#capture-with-sameboy), capture both pages on AGB-A.
+
+```sh
+rom=build/oam_dma_obj_tile_fetch_measure-v1-cgb-agb.gbc
+check=tests/ppu/oam_dma_obj_tile_fetch/check_capture.py
+build/run-test 519 "$rom" "$AGB_BOOT" build/bus-a
+build/run-test 519 "$rom" "$AGB_BOOT" build/bus-b R
+python3 "$check" build/bus-a
+python3 "$check" build/bus-b
+```
+
+The decoder checks the serial line against RAM and reports the two sprites from left to right on each trial. It prints any unfamiliar eight-pixel pattern as hex. Keep the full picture to catch changes outside these positions.
+
+All [18 settings](#emulator-results) gave `BUS 01 00 05 05 05 05`. In the [six distinct pictures](../tests/ppu/oam_dma_obj_tile_fetch/#emulator-predictions), both repeats match and the 126 and GAME pairs agree. On page B, vibeEmu CGB shows a split left dash on GAME. Both vibeEmu Advance settings and all eight SameBoy settings show a short left dash. Gambatte leaves both positions blank. These are predictions.
+
+In temporary AGB builds on vibeEmu, redirecting the timed DMA writes to HRAM made every pair match CTRL. Replacing the first eight slots’ tile numbers with a blank tile removed the short dashes on GAME while preserving the control. Neither change altered the serial readings. Sampling LY instead of STAT produced `BUS 01 01 00 00 00 00` and the ERR header.

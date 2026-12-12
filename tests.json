@@ -62,6 +62,30 @@
       "expected": null
     },
     {
+      "id": "ppu/oam_dma_obj_tile_fetch/measure",
+      "role": "measure",
+      "subsystem": "ppu",
+      "tags": [
+        "dma",
+        "oam",
+        "stat"
+      ],
+      "revision": 1,
+      "rom": "oam_dma_obj_tile_fetch_measure-v1-cgb-agb.gbc",
+      "guide": "tests/ppu/oam_dma_obj_tile_fetch/README.md",
+      "hardware_mode": "CGB",
+      "runnable_models": [
+        "CGB",
+        "GBA"
+      ],
+      "verified_profiles": [],
+      "protocol": "ascii-line",
+      "result": "serial-and-framebuffer",
+      "completion": "One LF-terminated BUS 01 line, C200=A5, then two displayed frames. Capture A. Hold Right for three frames and release for three, then capture B.",
+      "timeout_seconds": 15,
+      "expected": null
+    },
+    {
       "id": "ppu/oam_dma_release_sprite_selection/verify",
       "role": "verify",
       "subsystem": "ppu",
