@@ -1,41 +1,44 @@
 # vibe-gb-tests
 
-Four Game Boy Color PPU tests, measured on CGB B, CGB C, CGB D and a Game Boy Advance running in CGB mode. Each test has one [source directory](tests/ppu/) and builds two ROMs.
+Four tests of sprite and window rendering on Game Boy Color. We measured each one on CGB B, CGB C, CGB D and a Game Boy Advance in CGB mode.
 
-| Test | What it checks | What to look for |
+| Test | What it measures | Expected result |
 | --- | --- | --- |
-| [OAM DMA and HBlank](tests/ppu/oam_dma_sprite_fetch_hblank/) | Does copying sprite data during sprite selection or drawing change when the LCD finishes a line? Includes the first line of the frame. | Three timing checksums. The middle one differs on GBA. |
-| [OAM DMA at frame start and during sprite fetch](tests/ppu/oam_dma_frame_start_and_obj_fetch_pixels/) | Which sprites affect the first two lines after a transfer? Which columns survive a transfer during sprite fetch? | Timing verdict **and** ten columns of dashes on CGB or eight on GBA. |
-| [Sprite selection at the end of OAM DMA](tests/ppu/oam_dma_release_sprite_selection/) | Can a single sprite still delay drawing as the transfer finishes? Tests three timings from Pokémon Gold. | All three rows read `Y 4F49`. |
-| [Window trigger timing](tests/ppu/window_wx_trigger_timing/) | What happens when the CPU moves the window by one pixel just as drawing starts? Tests both directions. | Timing verdict, block position and a short bar at the left edge. |
+| [OAM DMA and HBlank](tests/ppu/oam_dma_sprite_fetch_hblank/) | How does copying sprite data to OAM affect when drawing ends and HBlank begins? | `PASS CGB` or `PASS GBA`. Only the `NEXT` checksum differs between the two. |
+| [OAM DMA at frame start and during sprite fetch](tests/ppu/oam_dma_frame_start_and_obj_fetch_pixels/) | How long do the first two lines take to draw? Which sprites appear during a mid-line transfer? | `TIME PASS` **and** ten columns of dashes on CGB. On GBA, columns 6 and 10 are missing. |
+| [Sprite selection as OAM DMA ends](tests/ppu/oam_dma_release_sprite_selection/) | Can a single sprite delay HBlank as the transfer finishes? | `PASS SLOT`. All three scenes show `Y 4F49`. |
+| [Window trigger timing](tests/ppu/window_wx_trigger_timing/) | Does the window start if the CPU changes WX by one pixel at the left edge? | `TIME PASS`, left blocks on WX00 and WX01, a right block on WX02 and only a short bar on EDGE 0E. |
 
-[Download ROMs](https://github.com/vulcandth/vibe-gb-tests/releases/latest) · [Latest builds from main](https://github.com/vulcandth/vibe-gb-tests/actions/workflows/ci.yml) · [Machine-readable test list](tests.json)
+## Choose a ROM
 
-**Use `verify` for regression tests.** Each ROM sends one ASCII line ending in LF. A timing pass covers only what the CPU can measure. For tests with a visual check, compare the LCD with the pictures in the guide. The verification archive includes the expected images and a manifest with the button sequence for each additional screen.
+Download the `test-roms` artifact from the latest successful [build on main](https://github.com/vulcandth/vibe-gb-tests/actions/workflows/ci.yml?query=branch%3Amain). Choose one of the two ZIPs inside.
 
-**Use `measure` to collect readings.** These ROMs run the same probes and report the raw results. Use them on other revisions or to investigate a mismatch. A timeout or a failed calibration gives no usable verdict.
+- **`vibe-gb-tests-verify.zip`** checks your results against the consoles. Each ROM sends a one-line serial verdict. **If the display says `TIME PASS`, check the picture too.** The CPU can measure timing but cannot read the finished picture.
+- **`vibe-gb-tests-measure.zip`** gives the underlying readings and lets you explore individual cases. Use it to investigate a mismatch or test another hardware revision.
+
+For automation, see `manifest.json` in the verification ZIP for serial lines (ASCII, ending in LF), timeouts, pictures and button presses. [tests.json](tests.json) is the source for both manifests.
 
 ## Emulator comparison
 
-These are results for the listed builds. Each entry covers CGB and GBA unless marked otherwise. “Match” includes the required pictures. A mismatch describes just that test.
+Results cover CGB and GBA. **Pass** includes any required pictures.
 
-| Test | [vibeEmu 59fb5f6](https://github.com/vulcandth/vibeEmu/commit/59fb5f6) | SameBoy 1.0.2 | Gambatte (BizHawk 2.5.2 core)¹ |
+| Test | [vibeEmu e13b3f2](https://github.com/vulcandth/vibeEmu/commit/e13b3f2531a078df3853a4c0b8f203e743f250b1) | SameBoy 1.0.2 | Gambatte `631fcd1` |
 | --- | --- | --- | --- |
-| OAM DMA and HBlank | Match | Timing differs | Timing differs |
-| Frame start and sprite fetch | Match | Timing differs, eight columns on both | Timing matches, no columns |
-| End of OAM DMA | Match | No sprite delay at the three center timings | Match |
-| Window trigger | Right block on WX00 | Extra long bar on EDGE 0E | Match |
+| OAM DMA and HBlank | Pass | Timing differs | Timing differs |
+| Frame start and sprite fetch | Pass | Timing differs. Eight columns on both models. | Timing passes. No dashes. |
+| Sprite selection | Pass | `N 0F66` in all three scenes | Pass |
+| Window trigger | Pass | Extra long bar on `EDGE 0E` | Pass |
 
-The [vibeEmu WX change](https://github.com/vulcandth/vibeEmu/commit/e13b3f2531a078df3853a4c0b8f203e743f250b1) matches all four window screens. All three emulators report the same window timing verdict, so comparing serial output alone misses both differences.
+The table uses the [WX fix in PR #476](https://github.com/vulcandth/vibeEmu/pull/476). The [earlier build](https://github.com/vulcandth/vibeEmu/commit/59fb5f68b00c5f61182b2e03dfa99b5d5b289d01) drew the WX00 block on the right. Both it and SameBoy passed the timing check despite [different picture errors](dev/#window-trigger).
 
-¹ We ran the Gambatte core (`631fcd1`) used for the Yellow replay, with CGB and AGB boot settings. The vibeEmu and SameBoy runs covered CGB 0/A/B/C/D/E, plus AGB0 and AGB in vibeEmu and AGB-A and Game Boy Player A in SameBoy. [Run details and earlier builds](dev/)
+We ran CGB 0/A/B/C/D/E in both vibeEmu and SameBoy. We also ran AGB0 and AGB in vibeEmu, AGB-A and Game Boy Player A in SameBoy, and the BizHawk 2.5.2 Gambatte core in CGB and AGB modes. [Exact readings and builds](dev/#emulator-results)
 
-The physical GBA falls in the AGB 0/A/A E group reported by which.gb. We have no separate measurements for those chips or for CGB 0/A/E. The test names use `cgbBCD-agb` for the measured profiles. The guides distinguish what was read on a console from emulator predictions.
+The verifier suffix `cgbBCD-agb` names the measured hardware. Our GBA falls in the `AGB 0/A/A E` group reported by `which.gb`. Its exact chip revision is unknown. CGB 0, A and E have only been tested in emulators here.
 
-## Build and contribute
+## Build from source
 
-Run `make -j` with RGBDS 1.0.4, GNU Make and Python 3. ROMs go in `build/`. Run `make check` to validate them or `make verify-release` to also build and check the two archives in `dist/`.
+With GNU Make, Python 3 and RGBDS 1.0.4, run `make -j` for ROMs in `build/`. `make check` checks headers and test data. `make verify-release` also builds and checks both ZIPs in `dist/`. [Run the ROMs separately](dev/#capture-with-sameboy) to test an emulator.
 
-To edit a test, open its directory above. Start with `main.asm` for the shared code, `verify.asm` or `measure.asm` for the entry point, and `rom.mk` for the build rules. [Contributor guide](CONTRIBUTING.md) · [Shared routines](lib/)
+Each [test directory](tests/ppu/) contains a guide, `verify.asm`, `measure.asm` and the shared test code. [Contributing](CONTRIBUTING.md) · [Shared routines](lib/) · [Reproduction and development notes](dev/)
 
-Developed with AI assistance for [vibeEmu](https://github.com/vulcandth/vibeEmu). People ran the measurement ROMs on consoles and transcribed the results. The explanations of why the hardware behaves this way are interpretations. Corrections and new measurements are welcome. [MIT license](LICENSE)
+We developed these tests with AI assistance for [vibeEmu](https://github.com/vulcandth/vibeEmu) and recorded console results by hand. Explanations of the underlying hardware are interpretations. [MIT license](LICENSE)

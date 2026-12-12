@@ -1,50 +1,57 @@
 # Window trigger timing
 
-The window is a second tile map that can cover the background. WX sets its left edge. What happens if the CPU moves that edge by one pixel just as the PPU starts drawing?
+WX sets the left edge of the Game Boy’s window, a layer drawn over the background. What happens when the CPU moves that edge by one pixel just as the PPU starts drawing the window?
 
-**WX00** moves the window left (8 → 7). If the PPU counts that line, the block stays on the left like the WX01 control. Skipping a line moves it to the right like WX02. **EDGE 0E** moves the window right (7 → 8) on 64 consecutive lines. A missed start leaves a long black bar.
+- **WX00 (8 → 7)** moves the window left. A block shows whether the window row counter advanced as it did in the on-screen control.
+- **EDGE 0E (7 → 8)** moves it right. Repeating this change on 64 lines makes an uncovered strip of background visible as a long black bar.
 
-## Verification
+## Verify
 
-Expect `PASS TIME WX` over serial and **TIME PASS** on every page. Then check all four pictures in order. A timing pass alone cannot tell you which pixels the PPU drew.
+Run `window_wx_trigger_timing_verify-v1-cgbBCD-agb.gbc`. Expect **TIME PASS** on all four screens. **Check the pictures as well.** Both a misplaced block and an extra bar can occur with passing timing.
 
-| At boot | Right | Right again | Down |
+| Start · WX00 | Right · WX01 | Right · WX02 | Down · EDGE 0E |
 | --- | --- | --- | --- |
-| ![WX00 left](reference/verify-wx00.png) | ![WX01 left](reference/verify-wx01.png) | ![WX02 right](reference/verify-wx02.png) | ![EDGE short bar](reference/verify-edge.png) |
-| Left block | Left block | Right block, line across the top | Short bar only, above the text |
+| ![Block on the left](reference/verify-wx00.png) | ![Block on the left](reference/verify-wx01.png) | ![Block on the right with a horizontal line near the top](reference/verify-wx02.png) | ![Only a short bar above the text](reference/verify-edge.png) |
+| Left | Left, on-screen control | Right, off-screen control | Short bar only |
 
-The verifier compares twelve STAT samples, four for each ordinary page. A mismatch sends `FAIL TIME WX` and displays [TIME FAIL](reference/verify-fail.png). The serial line ends in LF. Wait for C200=A5 and two full frames, then hold and release each direction for three frames each. C201–C20C hold the samples in page order. C212 holds 0 for pass or 1 for fail. Up returns to WX00.
+The verifier checks four STAT readings each for WX00, WX01 and WX02. It sends `PASS TIME WX` or `FAIL TIME WX` once, followed by LF. A mismatch also shows [TIME FAIL](reference/verify-fail.png). EDGE 0E is a visual check.
+
+For automation, wait for `C200=A5` and two displayed frames. Capture the first page. For each button in the table, hold for three frames, release for three frames and capture again. **Up** returns to WX00. `C201–C20C` hold the twelve readings. `C212` is 0 for pass or 1 for fail.
+
+## Measure
+
+Run `window_wx_trigger_timing_measure-v1-cgb-agb.gbc`. Use the same four screens and button sequence as above. The bottom line now shows the **old WX, new WX and write time** in hex. Include the top and left edges of the LCD in photos.
+
+**Left** and **Right** cycle through 17 cases. The number after `WX` is the case number. For example, `WX00 3330` means case 00, with three reads during pixel transfer (mode 3) and one in HBlank (mode 0). `08 07 T17` means the write changed WX from 8 to 7 at machine cycle 23.
+
+**Down** repeats case `0E` on 64 lines. The ordinary `WX0E` page applies the write on just one line. If even the short bar is missing on `EDGE 0E`, check that the left edge is visible.
 
 ## Console results
 
-The MBC3000 ran the v1 **measurement** ROM (SHA-256 `01d7a51ea40d80f66ac3d0f1874742619a2e079338d235252955d86c77834360`). All four consoles showed the following values. Each set of four photos was taken in the order below.
+CGB B, CGB C, CGB D and GBA gave the same readings on the [v1 measurement ROM](../../../dev/#window-trigger).
 
-| Page | Bottom line | Modes | Picture |
+| Page | Bottom line | STAT | Picture |
 | --- | --- | --- | --- |
-| WX00 | 08 07 T17 | 3330 | Left block |
-| EDGE 0E | 07 08 T17 | — | Short bar only |
-| WX01 | 08 08 T17 | 3330 | Left block |
-| WX02 | A7 A7 T17 | 3000 | Right block, black line across the screen |
+| WX00 | `08 07 T17` | `3330` | Left block |
+| WX01 | `08 08 T17` | `3330` | Left block |
+| WX02 | `A7 A7 T17` | `3000` | Right block, black line across the screen |
+| EDGE 0E | `07 08 T17` | — | Short bar only |
 
-Photo numbers are 1000009661–64 (GBA), 1000009665–68 (CGB B), 1000009670–73 (CGB C) and 1000009674–77 (blue CGB, identified as D in the earlier tests). The photos establish the digits and shapes. The [reference renderer](check_verifier.py) reconstructs the exact pixels from the tile layout and font, including a one-pixel mark at the left edge of the setup line. The photographs cannot resolve every pixel. We have no console transcript for the full sweep or separate photo of the single-line WX0E case.
+We have photos of the digits and shapes above, but no console transcript of the full sweep or separate photo of the single-line `WX0E` case.
 
-## Measurement
+The [reference renderer](check_verifier.py) uses the ROM’s tile layout and font for exact pixel positions. The photos alone cannot resolve details such as a single dark pixel at the left edge.
 
-Record WX00, press Down for EDGE 0E, then Up and Right twice for WX01 and WX02. Include the left edge and top of the display. Left and Right cycle through all 17 cases. If the short bar is missing, check that the edge is visible.
+## How the pictures work
 
-## Reading the display
+**Block.** On line 9 a white window covers a black background stripe. Farther down, alternating window rows have opposite patterns in the two tile addressing modes. Switching LCDC bit 4 each HBlank makes one block solid. A skipped row moves the block from left to right. The pattern repeats every two rows, so two skipped rows could look like none.
 
-In `WX00 3330`, 00 is the case number. The four digits are STAT modes from four frames in the startup sweep. Each 3 means pixel transfer and each 0 means HBlank. The bottom line gives old WX, new WX and nominal write time in hexadecimal. For example, `08 07 T17` changes WX from 8 to 7 at slot 23 decimal. Each ordinary page continuously repeats one write on LY 9.
+**Bar.** The ROM repeats the 7 → 8 write on lines 9–72 and restores WX to 7 during each HBlank. Lines 73–80 leave a gap. WX 15 then exposes eight background pixels on lines 81–95, forming the short reference bar.
 
-A white window covers a black background stripe on LY 9. Uncovered pixels remain black. Lower down, alternate window tile rows have opposite black/white patterns in the two tile addressing modes. Switching LCDC bit 4 during each HBlank makes one 64×64 block solid. A left block matches the row parity of the on-screen control. A right block matches one skipped row. Parity alone cannot distinguish every possible counter change.
+## Timing and serial output
 
-**EDGE 0E** is an additional view of the reverse write. It repeats the same slot on LY 9–72, resetting WX to 7 in each HBlank. Uncovered pixels form a vertical bar. LY 73–80 leave a gap, then WX=15 exposes eight background pixels on LY 81–95 as a ruler. The repeated view checks visibility of the effect. Use the ordinary WX0E page to inspect the isolated line.
+Both ROMs use header byte `0143=80` to match Pokémon Yellow and require CGB mode. They run at normal speed with `LCDC=E3`, SCX 2, SCY 0 and WY 0. WX starts at 8. HBlank on line 8 sets the old value. Line 9 writes the new one and restores WX to 7 in HBlank.
 
-## Timing and acquisition
-
-The 32 KiB ROM-only image uses the enhanced CGB header flag `80` to match the motivating game. It runs in CGB mode only. It does not switch CPU speed. OAM and both maps' attributes are cleared. At the probe, LCDC=E3, SCX=2, SCY=WY=0. WX starts at 8 on rows 0–8. During HBlank on row 8 the program sets old WX, then writes new WX on row 9. The normal view restores WX=7 during HBlank on row 9 and uses a fixed background caption below the marker.
-
-| Cases (hex) | Old → new WX (hex) | Write slots (hex, in case order) |
+| Case (hex) | Old → new WX (hex) | Write times (hex) |
 | --- | --- | --- |
 | 00 | 08 → 07 | 17 |
 | 01, 02 | 08 → 08, A7 → A7 | 17 |
@@ -52,26 +59,10 @@ The 32 KiB ROM-only image uses the enhanced CGB header flag `80` to match the mo
 | 07–0B | 09 → 07 | 15, 16, 17, 18, 19 |
 | 0C–10 | 07 → 08 | 15, 16, 17, 18, 19 |
 
-Each trial waits in HALT with only VBlank enabled. Times count instruction completion in normal-speed M-cycles from VBlank entry, including interrupt dispatch. The WX store finishes at `19 × 114 + slot`. Adjacent slots are four dots apart. Padding equalizes the subsequent read schedule. Four independent trials per case finish reading STAT at offsets 62–65 decimal from the start of LY 9. These are nominal CPU timings. They do not directly identify the dot at which the PPU samples WX.
+Each trial waits in HALT for VBlank. The WX write finishes `19 × 114 + write time` machine cycles after VBlank entry, including interrupt dispatch. Adjacent times are four dots apart.
 
-## Measurement serial output
+Four trials per case finish reading STAT at machine cycles 62, 63, 64 and 65 (decimal) of line 9. These are CPU timings. They do not tell us the exact dot when the PPU sampled WX.
 
-The internal serial clock sends [one ASCII transcript](reference/emulators.serial) per boot, with LF line endings. It starts with `WX01` (protocol version), contains 17 rows of `case old new slot modes`, and ends with `END`. C201–C244 hold the 68 individual mode bytes in case order. Wait for C200=A5 and two displayed frames before capturing WX00. Allow 15 seconds from boot. No more serial traffic is needed for navigation.
+The measurement ROM sends the header `WX01` (protocol version 1), 17 lines of `case old new time modes` and `END`, each followed by LF. `C201–C244` hold 68 mode bytes in case order. Allow 15 seconds from boot. As with the verifier, wait two displayed frames after `C200=A5` before capturing the screen.
 
-The CPU cannot read back the rendered pixels. Serial captures the timing sweep, while the block and bar require a framebuffer or photo. [check_capture.py](check_capture.py) checks the transcript structure, optionally compares a WRAM dump and describes the marker or edge in a 5-bit .pix capture from [the SameBoy driver](../../../tools/run_sameboy.c). For example, from this directory run
-
-```sh
-python3 check_capture.py run.serial --ram run.bin --pixels run.pix
-python3 check_capture.py down.serial --ram down.bin --pixels down.pix --edge
-```
-
-## Why check the picture?
-
-In Pokémon Yellow (TAS 6985S, sample 197737), Horn Drill changes WX from 8 to 7 at PC `7DA4` on line 9. The old vibeEmu build skipped a window row. SameBoy counted the row but showed an extra bar in the reverse test. Both produced identical STAT samples. The ROM uses its own graphics.
-
-| Measurement page | vibeEmu 59fb5f6 | SameBoy 1.0.2 |
-| --- | --- | --- |
-| WX00 | ![Right block](reference/vibe-wx00.png) | ![Left block](reference/same-wx00.png) |
-| EDGE 0E | ![Short ruler](reference/vibe-edge.png) | ![Long bar and short ruler](reference/same-edge.png) |
-
-[Full emulator sweep and cartridge readback](../../../dev/#window-measurement-rom)
+[Emulator transcript](reference/emulators.serial) · [Timing code](timing.asm) · [Pass criteria](verdict.asm) · [Pokémon Yellow, photo IDs and emulator differences](../../../dev/#window-trigger)

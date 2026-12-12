@@ -1,13 +1,17 @@
 # Contributor guidance for agents
 
-Follow CONTRIBUTING.md. Keep hardware observations distinct from emulator predictions; never change a verification expectation just to make an emulator pass. Preserve timing and ROM bytes when performing structural refactors. Validate all registered ROMs and release packages before proposing changes.
+Follow [CONTRIBUTING.md](CONTRIBUTING.md), including the requirements for original code, license checks, notices, inline attribution and the third-party license record.
 
-Do not copy or adapt code from another project unless it is genuinely necessary and the verified license is compatible with this project's MIT license. Record the full applicable license and provenance in `THIRD_PARTY_LICENSES.md`, with explicit inline attribution at the copied code, before submitting changes. Follow the third-party code requirements in CONTRIBUTING.md without exception.
+- Keep the measurement and verification entry points beside their shared code in `tests/<subsystem>/<name>/`. A new test can start with measurement alone.
+- Base verification on physical observations. Never change an expectation to make an emulator pass. Distinguish photos, reports, reconstructed images and emulator predictions.
+- Update the test guide, root tables, `tests.json` and `rom.mk` together when adding a ROM. Keep development history in `dev/`.
+- Run `make verify-release` before submitting changes. Preserve timing and ROM bytes during refactors. Compare hashes against the previous build.
 
-## Layout and releases
+## Publishing a release
 
-Keep both ROM entry points with their shared code under `tests/<subsystem>/<name>/`. New tests can start with measurement alone. Keep development history in `dev/`. Update the root test and emulator tables, the local guide, the manifest and build registration together.
+Suite versions in `VERSION` follow SemVer. Use a patch for compatible corrections, a minor release for new tests or profiles, and a major release for incompatible changes to IDs, filenames, archive layouts, protocols or expectations. ROM revisions are independent. Preserve the earlier evidence and identifiers when superseding a test.
 
-Suite versions use SemVer. Use a patch for compatible corrections, a minor release for new tests or profiles, and a major release for incompatible IDs, filenames, archive layouts, protocols or expectations. ROM revisions are independent. Preserve the old evidence and identifiers when a new revision supersedes an existing test.
-
-For a release, update VERSION and summarize compatibility and changed hashes in the release PR. Run `make clean` then `make -j verify-release`. Check both manifests, archives and CI. Tag the reviewed main commit with an annotated `v<version>` tag matching VERSION only when release publication is requested. Push that tag and verify the two GitHub release assets. Never overwrite an existing release.
+1. Update `VERSION` and describe compatibility and changed hashes in the release PR.
+2. Run `make clean` and `make -j verify-release`. Inspect both archives and manifests. Check CI.
+3. Only when publication is requested, tag the reviewed main commit with an annotated `v<version>` matching `VERSION` and push that tag.
+4. Verify both GitHub release assets. Never overwrite an existing release.
