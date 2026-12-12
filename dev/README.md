@@ -1,6 +1,6 @@
 # Emulator runs and development notes
 
-[Choose a test](../README.md) · [Capture with SameBoy](#capture-with-sameboy) · [HBlank](#hblank) · [Frame start](#frame-start-and-sprite-fetch) · [Sprite selection](#sprite-selection) · [Window trigger](#window-trigger)
+[Choose a test](../README.md) · [Capture with SameBoy](#capture-with-sameboy) · [HBlank](#hblank) · [Frame start](#frame-start-and-sprite-fetch) · [Sprite selection](#sprite-selection) · [Window trigger](#window-trigger) · [Top-edge sprites](#top-edge-sprites)
 
 ## Emulator results
 
@@ -160,3 +160,22 @@ Changing one expected mode in a separate verifier build produced `FAIL TIME WX` 
 After two writes of the [initial build](https://github.com/vulcandth/vibe-gb-tests/commit/c290227b02b400d7420b790b7aa1e749f7989b29) through a Joey Jr, bytes `2000–203F` read back as zeros. This changed 20 font bytes despite a valid header. The cause is unknown.
 
 Moving the font to `2100` left the timing code unchanged. All 16 profiles produced the same frames and serial bytes after the move. To check a cartridge, compare the full 32 KiB image against the measurement hash above.
+
+## Top-edge sprites
+
+[TOP 01](../tests/ppu/oam_dma_top_edge_sprite_pixels/) follows a disagreement during the Hive Badge sequence of [Pokémon Silver, TASVideos 6793S](https://tasvideos.org/6793S). The [Game Boy Player recording](https://www.youtube.com/watch?v=Ou-vCcvj1zY) is too soft to settle five pixels on the second scanline.
+
+At input samples 89,930, 90,026, 90,098, 90,510, 90,534, 90,558 and 90,582, vibeEmu and Gambatte show five dark pixels at X 83–87, Y 1. SameBoy shows the background. The sample numbers count input intervals from 1. Pixel coordinates and sprite slots start at 0.
+
+In all seven samples of the AGB replay, vibeEmu finished the normal-speed store at PC `FF82` on line 153, dot 286. SameBoy logged the same write of `C3` to `FF46` four dots earlier at the write callback, before the instruction finished. Transfer activity extends into sprite selection on line 1. SameBoy entered drawing with no sprites selected on that line. At 89,930 and 90,510, the Gambatte and SameBoy snapshots agree on all 160 OAM bytes. Those snapshots alone cannot tell us which sprites the PPU selected.
+
+The test retains slots 8 and 9 (`0C 60 20 23` and `0C 58 21 23`), hides the other sprites and uses original stripe tiles. The left stripe covers X 83–87 and the right covers X 89–94. The control rows isolate their timing cost. The [earlier slot test](../tests/ppu/oam_dma_release_sprite_selection/) measures timing with one sprite. TOP 01 checks the picture as well.
+
+Measurement v1 SHA-256 is `315cb12fe74fc138bfb5527f7c78aafbcdd6f955d1bf5fc8c4a120cc8bfa30cc`.
+
+| Emulator | Models | Serial output |
+| --- | --- | --- |
+| [vibeEmu 14216ea](https://github.com/vulcandth/vibeEmu/commit/14216eafbca1cdc1dc8f59a5309224b4a2993861) | CGB 0/A/B/C/D/E, AGB0, AGB | `TOP 01 00 06 08 0B 0B 08 06` |
+| [SameBoy 1.0.2](https://github.com/LIJI32/SameBoy/tree/5b883465370bc7ad5a3576d26e7cee2ec553d3a0) | CGB 0/A/B/C/D/E, AGB-A, Game Boy Player A | `TOP 01 00 06 08 0B 0B 06 06` |
+
+We used the CGB0 boot ROM on CGB 0, the CGB boot ROM on A–E, the AGB0 boot ROM on AGB0 and the AGB boot ROM on the other Advance profiles. All eight profiles within each emulator produced the same image. The guide shows the two AGB framebuffers in black and white. Gambatte's result above refers to the game replay only.

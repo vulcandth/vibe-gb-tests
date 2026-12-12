@@ -178,6 +178,30 @@
       "expected": null
     },
     {
+      "id": "ppu/oam_dma_top_edge_sprite_pixels/measure",
+      "role": "measure",
+      "subsystem": "ppu",
+      "tags": [
+        "dma",
+        "oam",
+        "stat"
+      ],
+      "revision": 1,
+      "rom": "oam_dma_top_edge_sprite_pixels_measure-v1-cgb-agb.gbc",
+      "guide": "tests/ppu/oam_dma_top_edge_sprite_pixels/README.md",
+      "hardware_mode": "CGB",
+      "runnable_models": [
+        "CGB",
+        "GBA"
+      ],
+      "verified_profiles": [],
+      "protocol": "ascii-line",
+      "result": "serial-and-framebuffer",
+      "completion": "One LF-terminated TOP 01 line, C200=A5, then two displayed frames. Capture the entire screen.",
+      "timeout_seconds": 15,
+      "expected": null
+    },
+    {
       "id": "ppu/window_wx_trigger_timing/verify",
       "role": "verify",
       "subsystem": "ppu",
