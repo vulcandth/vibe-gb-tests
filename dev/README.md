@@ -2,7 +2,7 @@
 
 [Choose a test](../README.md) · [Capture with SameBoy](#capture-with-sameboy) · [HBlank](#hblank) · [Frame start](#frame-start-and-sprite-fetch) · [Sprite selection](#sprite-selection) · [Window trigger](#window-trigger) · [Top-edge sprites](#top-edge-sprites) · [Sprite tile fetch](#sprite-tile-fetch)
 
-The [LANE, SCAN and HOLD guide](dma_triplet/) describes the three-test cart, the TAS recordings behind it and the emulator predictions.
+The [LANE, SCAN and HOLD guide](dma_triplet/) describes the three-test cart, the TAS recordings behind it and the [console photos and collection build](dma_triplet/#console-results).
 
 ## Emulator results
 
@@ -252,10 +252,12 @@ For the verifier, the same LY substitution produced `FAIL TIME BUS`. Redirecting
 
 The CGB BUS B fetches occur at mode 3 dots 89 and 108 in vibeEmu. On the 126 trial that means 10 and 15 DMA writes have completed. The left sprite disappears on the consoles at all five launch times. A different whole OAM word can explain a change of shape, but BUS leaves many rows transparent. MAP fills those rows. A priority window hides setup lines and leaves color zero behind both sprites on each sample line.
 
-These are emulator predictions. We used the same 18 model settings as BUS, with a local change on vibeEmu `4959caa` that selects OAM word zero one dot before the first DMA write in native normal speed. This change affects BUS A 118. MAP starts its sprite fetches later. All settings gave `MAP 01 00 05 05 05 05`. CTRL was two long dashes. L means long, S short, D split and E two pixels at each end of one sprite.
+We ran MAP on the same 18 settings as BUS. The vibeEmu build, now committed as `158f6a1`, selects OAM word zero one dot before the first DMA write in native normal speed. This change affects BUS A 118. MAP starts its sprite fetches later. All settings gave `MAP 01 00 05 05 05 05`. CTRL was two long dashes. L means long, S short, D split and E two pixels at each end of one sprite.
 
 | Model | MAP A in order 118, 122, 126, 130, 134, GAME | MAP B below CTRL |
 | --- | --- | --- |
+| CGB B/C/D photos | DD DS DS DD DD DS | DD |
+| GBA photos | DD SD SS DS DD SS | DD |
 | vibeEmu CGB | SD SS DS DD SD DS | DD |
 | vibeEmu Advance and SameBoy | DD SD SS DS DD SS | DD |
 | Gambatte | EE EE EE EE EE EE | EE |

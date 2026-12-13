@@ -47,9 +47,24 @@ The transfer copies the list already in OAM. Slots 8 and 9 supply the two select
 
 ## MAP 01
 
-Run `oam_dma_obj_tile_source_measure-v1-cgb-agb.gbc`. Photograph **MAP A**, press **Right**, then photograph **MAP B**. Include the bottom GAME row and the title on both. Report the console revision and any flicker. This follow-up has no hardware verdict yet.
+**Does the blank left mark on BUS B return if every sprite tile row has ink?** Yes. CGB B, C and D all show a split left mark below CTRL. This rules out a completely missing sprite in the all-ink trial. Several tile numbers still give that same shape.
 
-Both pages use BUS B’s positions. On **MAP A**, every row of every sprite tile in both VRAM banks has ink. A different tile, vertical flip or bank can no longer produce an entirely transparent row. On **MAP B**, every word in the first eight OAM slots also contains the same two bytes, `00 09`. If only B restores the left mark, the preceding data matters. If both stay blank, choosing a different intact tile row alone cannot explain it.
+Run `oam_dma_obj_tile_source_verify-v1-cgbBCD-agb.gbc`. Check **TIME PASS** and both pictures. Press **Right** for B. The ROM checks the same four timing sweeps as BUS and sends `PASS TIME MAP` or `FAIL TIME MAP`.
+
+| Console | MAP A | MAP B |
+| --- | --- | --- |
+| CGB B, C or D | ![Left mark split below CTRL](reference/verify-map-cgb-a.png) | ![Both split below CTRL](reference/verify-map-cgb-b.png) |
+| GBA | ![Both short at GAME](reference/verify-map-gba-a.png) | ![Both split below CTRL](reference/verify-map-gba-b.png) |
+
+The [console photos](../../../dev/dma_triplet/#console-results) show `0505` on both pages. Both lines of each numbered trial agree. The letters use the BUS key above.
+
+| Page | CTRL | 118 | 122 | 126 | 130 | 134 | GAME |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| CGB, A | LL | DD | DS | DS | DD | DD | DS |
+| GBA, A | LL | DD | SD | SS | DS | DD | SS |
+| Both, B | LL | DD | DD | DD | DD | DD | DD |
+
+Use `oam_dma_obj_tile_source_measure-v1-cgb-agb.gbc` for the raw counts. Both pages keep BUS B’s sprite positions and fill all tile rows in both VRAM banks. Page A keeps the competing data. Page B sets every word in the first eight OAM slots to `00 09`.
 
 | Shape within one sprite | Tile numbers in decimal |
 | --- | --- |
@@ -60,7 +75,7 @@ Both pages use BUS B’s positions. On **MAP A**, every row of every sprite tile
 | Two dots at each end | 255 |
 | Solid | All others |
 
-[MAP tile patterns and setup](source.asm) · [Emulator predictions](../../../dev/#map-01)
+[MAP tile patterns and setup](source.asm) · [Emulator runs](../../../dev/#map-01)
 
 ## Timing and automation
 

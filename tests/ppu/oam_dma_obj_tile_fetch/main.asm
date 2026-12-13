@@ -320,8 +320,13 @@ Report:
     and a
     jr nz,.send
     ret
+IF DEF(SOURCE_PROBE)
+PassLine: db "PASS TIME MAP",10,0
+FailLine: db "FAIL TIME MAP",10,0
+ELSE
 PassLine: db "PASS TIME BUS",10,0
 FailLine: db "FAIL TIME BUS",10,0
+ENDC
 ELSE
 Report:
     ld de,Prefix

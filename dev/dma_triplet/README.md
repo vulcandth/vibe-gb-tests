@@ -8,7 +8,20 @@ Flash **`dma_triplet_measure-v1-cgb-agb.gbc`** once. Wait about 12 seconds from 
 | [SCAN 01](../../tests/ppu/oam_dma_scan_resume/) | Which dashes remain at 302 and beside the title? |
 | [HOLD 01](../../tests/ppu/oam_dma_vblank_obj_latch/) | All six readings and any dash at the very top left. |
 
-Include the console model, revision if known, and any flicker. Keep photos of unexpected readings or ERROR. There is no hardware verdict yet. Each standalone ROM runs the same code as its page. The combined ROM is only a shortcut for collecting measurements.
+Include the console model, revision if known, and any flicker. Keep photos of unexpected readings or ERROR. Each standalone ROM runs the same code as its page. The combined ROM is only a shortcut for collecting measurements.
+
+## Console results
+
+On December 13, 2026 we ran a 32 KiB collection build on an MBC3000. It started the triplet normally or MAP with A held at boot. SHA-256 `315a2d80929e4c1460b1e3a015b7898798dfcb30eec0d9a6e13df2e05ca11e33`. The [build script](collection/build.sh) combines the two measurement ROMs from `a9fbf88`. We compared both paths with the separate ROMs on the 16 vibeEmu and SameBoy configurations below. The serial lines and LCD images matched their respective originals.
+
+| Console | LANE | SCAN | HOLD | MAP A | MAP B |
+| --- | --- | --- | --- | --- | --- |
+| CGB B | 1000009701 | 1000009702 | 1000009703 | 1000009704 | 1000009705 |
+| CGB C | 1000009706 | 1000009707 | 1000009708 | 1000009709 | 1000009710 |
+| CGB D | 1797194304274 | 1797194311316 | 1797194318198 | 1797194334208 | 1797194340375 |
+| GBA | 1000009695 | 1000009696 | 1000009697 | 1000009698 | 1000009699 |
+
+These are photo IDs. We identified CGB C by its previously labeled yellow shell. The GBA used widescreen to make the dashes easier to see. The photos establish counts and shapes, including both repeats. They do not establish exact pixel widths, serial data or flicker. The four standalone verifiers use the same trials. We [reconstructed their reference screens](../../tools/check_dma_screen.py) from the photos, tile masks and font.
 
 ## Why these tests
 
@@ -21,7 +34,7 @@ We compared saved frames from verified Game Boy Player runs with emulator replay
 | [Crystal 6395S](https://tasvideos.org/6395S) · [9:36](https://www.youtube.com/watch?v=Q7z9mKgr00w&t=576s) | Sample 34,370. Gambatte differs at X=1–8 on line 0. The last visible sprite used tile and flags `0D 09`. DMA starts on line 152 at dot 434. | HOLD varies the tile byte and empties the incoming list. Only one disputed pixel separated cleanly by brightness, with 541 mismatches elsewhere. The simplified case also separates vibeEmu and SameBoy, which agreed in the game. |
 | [Blue 6377S](https://tasvideos.org/6377S) · [1:11](https://www.youtube.com/watch?v=TlnN9OlkW6Y&t=71s) | Sample 4,098. Eight distinguishable pixels at the sprite crossing favor vibeEmu and SameBoy. DMA runs in VBlank, long before the crossing on lines 72–75. | Left for a separate compatibility-mode investigation. The three tests here use native CGB mode. |
 
-Launch dots refer to the end of the FF46 write in the vibeEmu trace. The replays used variable input intervals and RTC divisor offsets of −16 for Silver and −90 for Crystal. The recordings helped locate the cases. Only running these new ROMs on consoles can establish their hardware results.
+Launch dots refer to the end of the FF46 write in the vibeEmu trace. The replays used variable input intervals and RTC divisor offsets of −16 for Silver and −90 for Crystal. The recordings helped locate the cases. The console results above come from the test ROMs themselves.
 
 ## Emulator predictions
 
@@ -36,6 +49,8 @@ We ran the combined and standalone ROMs on every [listed vibeEmu and SameBoy mod
 Every LANE count was `0D`. At 110 and 118 the right mark was `.##..##.` except on Gambatte, where it was blank. SCAN showed both sprites and `0D` through 298, then neither and `07` at 306 and 310. HOLD reported `06` for CTRL, 08 and 11.
 
 In separate control builds on vibeEmu AGB, making both lists identical removed the split marks at 110 and 118. Disabling the timed transfer restored both SCAN marks throughout. Removing the last visible sprite left HOLD blank with all six counts at `06`.
+
+The standalone verifiers produced the same differences. SCAN and HOLD sent `FAIL TIME` on SameBoy, and HOLD also failed on Gambatte. LANE passed timing everywhere. Its picture failed on SameBoy CGB and on both Gambatte profiles. See the [MAP results](../#map-01) for the other boot path.
 
 ## Serial and capture
 

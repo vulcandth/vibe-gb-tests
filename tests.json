@@ -160,6 +160,56 @@
       "expected": null
     },
     {
+      "id": "ppu/oam_dma_obj_tile_source/verify",
+      "role": "verify",
+      "subsystem": "ppu",
+      "tags": [
+        "dma",
+        "oam",
+        "stat"
+      ],
+      "revision": 1,
+      "rom": "oam_dma_obj_tile_source_verify-v1-cgbBCD-agb.gbc",
+      "guide": "tests/ppu/oam_dma_obj_tile_fetch/README.md",
+      "hardware_mode": "CGB",
+      "runnable_models": [
+        "CGB",
+        "GBA"
+      ],
+      "verified_profiles": [
+        "CGB B",
+        "CGB C",
+        "CGB D",
+        "GBA (which.gb CPU AGB 0/A/A E group)"
+      ],
+      "protocol": "ascii-line",
+      "result": "serial-and-framebuffer",
+      "completion": "One LF-terminated verdict, C200=A5, then two displayed frames. Capture A. Hold Right for three frames and release for three, then capture B.",
+      "timeout_seconds": 15,
+      "expected": {
+        "CGB": {
+          "serial": "PASS TIME MAP",
+          "framebuffer": "tests/ppu/oam_dma_obj_tile_fetch/reference/verify-map-cgb-a.png",
+          "steps": [
+            {
+              "press": "Right",
+              "framebuffer": "tests/ppu/oam_dma_obj_tile_fetch/reference/verify-map-cgb-b.png"
+            }
+          ]
+        },
+        "GBA": {
+          "serial": "PASS TIME MAP",
+          "framebuffer": "tests/ppu/oam_dma_obj_tile_fetch/reference/verify-map-gba-a.png",
+          "steps": [
+            {
+              "press": "Right",
+              "framebuffer": "tests/ppu/oam_dma_obj_tile_fetch/reference/verify-map-gba-b.png"
+            }
+          ]
+        }
+      }
+    },
+    {
       "id": "ppu/oam_dma_release_sprite_selection/verify",
       "role": "verify",
       "subsystem": "ppu",
@@ -452,6 +502,44 @@
       "expected": null
     },
     {
+      "id": "ppu/oam_dma_obj_word_update/verify",
+      "role": "verify",
+      "subsystem": "ppu",
+      "tags": [
+        "dma",
+        "oam",
+        "stat"
+      ],
+      "revision": 1,
+      "rom": "oam_dma_obj_word_update_verify-v1-cgbBCD-agb.gbc",
+      "guide": "tests/ppu/oam_dma_obj_word_update/README.md",
+      "hardware_mode": "CGB",
+      "runnable_models": [
+        "CGB",
+        "GBA"
+      ],
+      "verified_profiles": [
+        "CGB B",
+        "CGB C",
+        "CGB D",
+        "GBA (which.gb CPU AGB 0/A/A E group)"
+      ],
+      "protocol": "ascii-line",
+      "result": "serial-and-framebuffer",
+      "completion": "One line, C200=A5, then three displayed frames.",
+      "timeout_seconds": 10,
+      "expected": {
+        "CGB": {
+          "serial": "PASS TIME LANE",
+          "framebuffer": "tests/ppu/oam_dma_obj_word_update/reference/verify-lane-cgb.png"
+        },
+        "GBA": {
+          "serial": "PASS TIME LANE",
+          "framebuffer": "tests/ppu/oam_dma_obj_word_update/reference/verify-lane-gba.png"
+        }
+      }
+    },
+    {
       "id": "ppu/oam_dma_scan_resume/measure",
       "role": "measure",
       "subsystem": "ppu",
@@ -476,6 +564,44 @@
       "expected": null
     },
     {
+      "id": "ppu/oam_dma_scan_resume/verify",
+      "role": "verify",
+      "subsystem": "ppu",
+      "tags": [
+        "dma",
+        "oam",
+        "stat"
+      ],
+      "revision": 1,
+      "rom": "oam_dma_scan_resume_verify-v1-cgbBCD-agb.gbc",
+      "guide": "tests/ppu/oam_dma_scan_resume/README.md",
+      "hardware_mode": "CGB",
+      "runnable_models": [
+        "CGB",
+        "GBA"
+      ],
+      "verified_profiles": [
+        "CGB B",
+        "CGB C",
+        "CGB D",
+        "GBA (which.gb CPU AGB 0/A/A E group)"
+      ],
+      "protocol": "ascii-line",
+      "result": "serial-and-framebuffer",
+      "completion": "One line, C200=A5, then three displayed frames.",
+      "timeout_seconds": 10,
+      "expected": {
+        "CGB": {
+          "serial": "PASS TIME SCAN",
+          "framebuffer": "tests/ppu/oam_dma_scan_resume/reference/verify-scan.png"
+        },
+        "GBA": {
+          "serial": "PASS TIME SCAN",
+          "framebuffer": "tests/ppu/oam_dma_scan_resume/reference/verify-scan.png"
+        }
+      }
+    },
+    {
       "id": "ppu/oam_dma_vblank_obj_latch/measure",
       "role": "measure",
       "subsystem": "ppu",
@@ -498,6 +624,44 @@
       "completion": "One line, C200=A5, then three displayed frames.",
       "timeout_seconds": 10,
       "expected": null
+    },
+    {
+      "id": "ppu/oam_dma_vblank_obj_latch/verify",
+      "role": "verify",
+      "subsystem": "ppu",
+      "tags": [
+        "dma",
+        "oam",
+        "stat"
+      ],
+      "revision": 1,
+      "rom": "oam_dma_vblank_obj_latch_verify-v1-cgbBCD-agb.gbc",
+      "guide": "tests/ppu/oam_dma_vblank_obj_latch/README.md",
+      "hardware_mode": "CGB",
+      "runnable_models": [
+        "CGB",
+        "GBA"
+      ],
+      "verified_profiles": [
+        "CGB B",
+        "CGB C",
+        "CGB D",
+        "GBA (which.gb CPU AGB 0/A/A E group)"
+      ],
+      "protocol": "ascii-line",
+      "result": "serial-and-framebuffer",
+      "completion": "One line, C200=A5, then three displayed frames.",
+      "timeout_seconds": 10,
+      "expected": {
+        "CGB": {
+          "serial": "PASS TIME HOLD",
+          "framebuffer": "tests/ppu/oam_dma_vblank_obj_latch/reference/verify-hold.png"
+        },
+        "GBA": {
+          "serial": "PASS TIME HOLD",
+          "framebuffer": "tests/ppu/oam_dma_vblank_obj_latch/reference/verify-hold.png"
+        }
+      }
     },
     {
       "id": "ppu/dma_triplet/measure",

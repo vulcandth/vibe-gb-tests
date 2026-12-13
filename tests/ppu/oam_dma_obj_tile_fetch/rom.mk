@@ -19,3 +19,14 @@ check-obj-fetch: build/$(fetch_rom).gbc build/$(fetch_source).gbc build/$(fetch_
 	$(PYTHON) tools/check_header.py build/$(fetch_verify).gbc "OBJ BUS VERIFY"
 	$(PYTHON) $(fetch_dir)/check_verifier.py
 	$(PYTHON) tools/check_header.py build/$(fetch_source).gbc "OBJ MAP 01"
+
+map_verify := oam_dma_obj_tile_source_verify-v1-cgbBCD-agb
+ROMS += $(map_verify).gbc
+CHECKS += check-map_verify
+build/$(map_verify).o: SOURCE := tests/ppu/oam_dma_obj_tile_fetch/source_verify.asm
+build/$(map_verify).o: tests/ppu/oam_dma_obj_tile_fetch/source_verify.asm build/font.bin
+build/$(map_verify).gbc: HEADER := -C -m 0 -r 0 -t "DMA MAP VERIFY"
+.PHONY: check-map_verify
+check-map_verify: build/$(map_verify).gbc
+	$(PYTHON) tools/check_header.py $< "DMA MAP VERIFY"
+	$(PYTHON) tools/check_dma_screen.py MAP

@@ -432,6 +432,36 @@ Result:
     dec a
     jr .loop
 
+IF DEF(VERIFY_TRIAL)
+ASSERT PAGES == 1
+; Compare all six counts and the transition fault byte. A timing
+; verdict alone cannot tell us which sprites reached the LCD.
+CheckTiming:
+    ld hl,wResults
+    ld de,Expected
+    ld b,SIZE
+.loop:
+    ld a,[de]
+    cp [hl]
+    ret nz
+    inc de
+    inc hl
+    dec b
+    jr nz,.loop
+    ret
+
+Report:
+    call CheckTiming
+    ld hl,PassLine
+    jr z,.send
+    ld hl,FailLine
+.send:
+    ld a,[hli]
+    and a
+    ret z
+    call SendByte
+    jr .send
+ELSE
 Report:
     ld hl,wTitle
     ld a,[hli]
@@ -455,6 +485,7 @@ Report:
     jr nz,.send
     ld a,10
     jp SendByte
+ENDC
 
 Draw:
     ; Use the same window map on every page. With WY=144, draw it as
@@ -471,6 +502,7 @@ Draw:
     call Result
     ld a,[hli]
     push hl
+IF !DEF(VERIFY_TRIAL)
     and a
     ld de,Error
     jr nz,.title
@@ -480,6 +512,14 @@ Draw:
     ld d,a
 .title:
     ld hl,MAP+32+4
+ELSE
+    call CheckTiming
+    ld de,PassTitle
+    jr z,.verdict
+    ld de,FailTitle
+.verdict:
+    ld hl,MAP+32+2
+ENDC
     call Text
     ld a,[wLabels]
     ld e,a
@@ -497,6 +537,10 @@ Draw:
     ENDR
     ret
 
+IF DEF(VERIFY_TRIAL)
+PassTitle: db "TIME PASS",0
+FailTitle: db "TIME FAIL",0
+ENDC
 Running: db "RUN",0
 Error: db "ERROR",0
 INCLUDE "lib/text.asm"
