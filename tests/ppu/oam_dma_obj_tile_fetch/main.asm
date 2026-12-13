@@ -122,6 +122,7 @@ Start:
     call VBlank
     call Keys
     call Seed
+IF !DEF(TAG_PROBE)
     ; Hide earlier entries on repeat lines. Tile 0 marks position
     ; words that could be fetched in this sweep.
     ld hl,wSource
@@ -133,6 +134,7 @@ Start:
     add hl,de
     dec b
     jr nz,.hide
+ENDC
     ld a,20
 .row:
     ld [wTarget],a
@@ -167,6 +169,9 @@ Trial:
     add 11
     ld [wSource+32],a
     ld [wSource+36],a
+IF DEF(TAG_PROBE)
+    place_lead
+ENDC
     ld a,HIGH(wSource)
     ldh [DMA],a
     REPT 165
@@ -251,6 +256,9 @@ Skip:
 TransferEnd:
 ASSERT TransferEnd-Transfer < $6f
 
+IF DEF(TAG_PROBE)
+    seed_tags
+ELSE
 Seed:
     ld hl,wSource
     ld de,LayoutA
@@ -289,6 +297,7 @@ LayoutB:
 ENDC
 ASSERT LayoutB-LayoutA == 40
 ASSERT @-LayoutB == 40
+ENDC
 
 IF DEF(BUS_VERIFIER)
 ; The CPU can only check STAT. The two live pages independently test pixels.
@@ -349,7 +358,9 @@ Report:
     jr nz,.loop
     ld a,10
     jp SendByte
-IF DEF(SOURCE_PROBE)
+IF DEF(TAG_PROBE)
+Prefix: db "TAG 01",0
+ELIF DEF(SOURCE_PROBE)
 Prefix: db "MAP 01",0
 ELSE
 Prefix: db "BUS 01",0

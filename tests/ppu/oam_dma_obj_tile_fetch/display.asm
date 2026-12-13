@@ -174,7 +174,9 @@ ELSE
     ld a,b
     jp HexByte
 
-IF DEF(SOURCE_PROBE)
+IF DEF(TAG_PROBE)
+Title: db "TAG",0
+ELIF DEF(SOURCE_PROBE)
 Title: db "MAP",0
 ELSE
 Title: db "BUS",0

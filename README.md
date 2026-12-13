@@ -15,9 +15,11 @@ Ten sprite and window tests for Game Boy Color. We measured each case on CGB B, 
 | [SCAN 01](tests/ppu/oam_dma_scan_resume/) | Which adjacent sprites survive when DMA ends partway through an OAM scan? | `TIME PASS`. Only the right dash remains at 302. Both disappear at 306. |
 | [HOLD 01](tests/ppu/oam_dma_vblank_obj_latch/) | Can a sprite fetched before VBlank affect the first line of the next frame? | `TIME PASS`. Look for a dash at the top left and `16` at 09, 0D and 10. |
 
+**Measurement in progress** · [TAG 01](tests/ppu/oam_dma_obj_tile_fetch/#tag-01) gives the last sprite position and an earlier sprite’s tile distinct marks to help explain the CGB results on BUS and MAP. It has no pass picture yet.
+
 ## Choose a ROM
 
-Get the [latest release](https://github.com/vulcandth/vibe-gb-tests/releases/latest). For **TOP**, **BUS**, **MAP** and [LANE, SCAN and HOLD](dev/dma_triplet/), use the `test-roms` artifact from the [build on main](https://github.com/vulcandth/vibe-gb-tests/actions/workflows/ci.yml?query=branch%3Amain). Version 1.0.0 includes the first four tests.
+Get the [latest release](https://github.com/vulcandth/vibe-gb-tests/releases/latest). For **TOP**, **BUS**, **MAP**, **TAG** and [LANE, SCAN and HOLD](dev/dma_triplet/), use the `test-roms` artifact from the [build on main](https://github.com/vulcandth/vibe-gb-tests/actions/workflows/ci.yml?query=branch%3Amain). Version 1.0.0 includes the first four tests.
 
 - **`vibe-gb-tests-verify.zip`** checks your results against the consoles. Each ROM sends a one-line serial verdict. **If the display says `TIME PASS`, check the picture too.** The CPU can measure timing but cannot read the finished picture.
 - **`vibe-gb-tests-measure.zip`** gives the underlying readings and lets you explore individual cases. Use it to investigate a mismatch or test another hardware revision.

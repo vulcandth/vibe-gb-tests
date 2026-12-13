@@ -77,11 +77,31 @@ Use `oam_dma_obj_tile_source_measure-v1-cgb-agb.gbc` for the raw counts. Both pa
 
 [MAP tile patterns and setup](source.asm) · [Emulator runs](../../../dev/#map-01)
 
+## TAG 01
+
+**Which earlier word, if any, can supply a sprite tile?** MAP gives tile zero and several other tiles the same shape. TAG gives each candidate a different mark.
+
+Run `oam_dma_obj_fetch_latch_measure-v1-cgb-agb.gbc`. Photograph TAG A, press **Right**, then photograph TAG B. Include the title, both edges and GAME. Report console revision and any flicker. This is a measurement with no hardware verdict yet.
+
+Look at the pair just left of the numbers. On A, the final slot checked during sprite selection contains `B0 40`. On B, a third sprite near the far left gets fetched before the pair. Its X position changes to shift the later fetches relative to DMA.
+
+| Eight pixels, # is black | Possible source |
+| --- | --- |
+| `.######.` | Selected sprite, as in CTRL |
+| `..####..` | Word at the DMA destination, `A0 09` |
+| `##....##` | Last position checked, tile B0 with vertical flip |
+| `...##...` | Tile B0 without vertical flip |
+| `.##..##.` | Earlier sprite on B, tile 22 hex with vertical flip |
+| `#......#` | Tile zero |
+| `########` | Other tile |
+
+These shapes identify candidate tile rows. They cannot recover every attribute bit. [TAG source](tag.asm) · [Emulator runs](../../../dev/#tag-01)
+
 ## Timing and automation
 
 On line 129 each sweep samples STAT once per frame at 16 offsets four dots apart. The measurement title counts mode 3 reads for CTRL and the transfer at 126 in hex. **ERR** means the sweep did not start in mode 3, end in HBlank or make a single transition.
 
-Each ROM sends one ASCII line ending in LF. The measurement lines start with `BUS 01` or `MAP 01` followed by five hex bytes. For example, `BUS 01 00 05 05 05 05` reports no error, then A control, A transfer, B control and B transfer.
+Each ROM sends one ASCII line ending in LF. The measurement lines start with `BUS 01`, `MAP 01` or `TAG 01` followed by five hex bytes. For example, `BUS 01 00 05 05 05 05` reports no error, then A control, A transfer, B control and B transfer.
 
 Allow 15 seconds for the line and `C200=A5`. A timeout is incomplete. The five bytes are at `C201–C205` in all builds. Page `C206` is 0 for A or 1 for B. Wait two displayed frames, capture A, hold Right for three frames, release for three and capture B.
 

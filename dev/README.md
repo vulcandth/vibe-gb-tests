@@ -261,3 +261,9 @@ We ran MAP on the same 18 settings as BUS. The vibeEmu build, now committed as `
 | vibeEmu CGB | SD SS DS DD SD DS | DD |
 | vibeEmu Advance and SameBoy | DD SD SS DS DD SS | DD |
 | Gambatte | EE EE EE EE EE EE | EE |
+
+## TAG 01
+
+[Measurement v1](../tests/ppu/oam_dma_obj_tile_fetch/#tag-01) SHA-256 `6430f1639978fe8bcde5a8e6959259bdc13925e4ecfe0d13b2467292fc6f807c`. We tested both pages and the return to A on the eight profiles each in SameBoy 1.0.2 and a local build of [vibeEmu PR 478](https://github.com/vulcandth/vibeEmu/pull/478). All sent `TAG 01 00 05 05 07 07`.
+
+These are predictions. SameBoy and both Advance profiles in vibeEmu drew two short solid marks below CTRL. The CGB build under test retains the previous OAM word on the last dot before each subsequent normal-speed DMA write. It drew outer pairs on the left below CTRL on A. On B, only the left mark at 118 split. The lead sprite uses raw X positions 11, 10, 9, 8 and 12 at 118 through 134. GAME repeats 126.

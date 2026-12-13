@@ -19,6 +19,9 @@ SourceMarkers:
     ENDR
     bit 4,h
     jr z,.tile
+IF DEF(TAG_PROBE)
+    tag_masks
+ELSE
     ret
 
 Masks:
@@ -37,9 +40,10 @@ Masks:
             db $ff ; other
         ENDC
     ENDR
+ENDC
 ASSERT @-Masks == 256
 
-; Every OBJ row has ink. Cover setup lines with white, high-priority
+; MAP gives every OBJ row ink. Cover setup lines with white, high-priority
 ; window pixels. The actual sample lines still have color index zero.
 MaskSetupLines:
     ld a,$84 ; BG palette 0, color 2
