@@ -79,9 +79,24 @@ Use `oam_dma_obj_tile_source_measure-v1-cgb-agb.gbc` for the raw counts. Both pa
 
 ## TAG 01
 
-**Which earlier word, if any, can supply a sprite tile?** MAP gives tile zero and several other tiles the same shape. TAG gives each candidate a different mark.
+**Can the graphics chip reuse an earlier OAM read while DMA is writing?** The CGB pictures match the last position checked on page A and an earlier sprite’s tile on page B. The GBA pictures match the DMA data throughout both pages below CTRL.
 
-Run `oam_dma_obj_fetch_latch_measure-v1-cgb-agb.gbc`. Photograph TAG A, press **Right**, then photograph TAG B. Include the title, both edges and GAME. Report console revision and any flicker. This is a measurement with no hardware verdict yet.
+Run `oam_dma_obj_fetch_latch_verify-v1-cgbBCD-agb.gbc`. Check **TIME PASS** and both pictures. Press **Right** for B. The serial line is `PASS TIME TAG` or `FAIL TIME TAG`. It checks only the counts, which are identical on all four consoles.
+
+| Console | TAG A | TAG B |
+| --- | --- | --- |
+| CGB B, C or D | ![Left mark has two outer strokes below CTRL](reference/verify-tag-cgb-a.png) | ![Left mark splits at 118 and both split at 122](reference/verify-tag-cgb-b.png) |
+| GBA | ![Two solid short marks below CTRL](reference/verify-tag-gba-a.png) | ![Two solid short marks below CTRL plus a separate sprite on the far left](reference/verify-tag-gba-b.png) |
+
+The photos of `oam_dma_obj_fetch_latch_measure-v1-cgb-agb.gbc` show `0505` on A and `0707` on B. Both lines of each repeated trial agree. **L** is long, **S** short and solid, **D** split and **E** two strokes at the outer edges of one sprite. The table omits the separate sprite at the far left of B.
+
+| Page | CTRL | 118 | 122 | 126 | 130 | 134 | GAME |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| CGB, A | LL | ES | ES | ES | ES | ES | ES |
+| CGB, B | LL | DS | DD | SS | SS | SS | SS |
+| GBA, A and B | LL | SS | SS | SS | SS | SS | SS |
+
+We [reconstructed the pictures](../../../tools/check_dma_screen.py) from the photographed shapes, the tile masks and the verifier font. [Photo IDs, measurement hash and emulator results](../../../dev/#tag-01)
 
 Look at the pair just left of the numbers. On A, the final slot checked during sprite selection contains `B0 40`. On B, a third sprite near the far left gets fetched before the pair. Its X position changes to shift the later fetches relative to DMA.
 
@@ -95,7 +110,7 @@ Look at the pair just left of the numbers. On A, the final slot checked during s
 | `#......#` | Tile zero |
 | `########` | Other tile |
 
-These shapes identify candidate tile rows. They cannot recover every attribute bit. [TAG source](tag.asm) · [Emulator runs](../../../dev/#tag-01)
+These shapes identify candidate tile rows. They cannot recover every attribute bit. [TAG source](tag.asm)
 
 ## Timing and automation
 

@@ -266,4 +266,28 @@ We ran MAP on the same 18 settings as BUS. The vibeEmu build, now committed as `
 
 [Measurement v1](../tests/ppu/oam_dma_obj_tile_fetch/#tag-01) SHA-256 `6430f1639978fe8bcde5a8e6959259bdc13925e4ecfe0d13b2467292fc6f807c`. We tested both pages and the return to A on the eight profiles each in SameBoy 1.0.2 and a local build of [vibeEmu PR 478](https://github.com/vulcandth/vibeEmu/pull/478). All sent `TAG 01 00 05 05 07 07`.
 
-These are predictions. SameBoy and both Advance profiles in vibeEmu drew two short solid marks below CTRL. The CGB build under test retains the previous OAM word on the last dot before each subsequent normal-speed DMA write. It drew outer pairs on the left below CTRL on A. On B, only the left mark at 118 split. The lead sprite uses raw X positions 11, 10, 9, 8 and 12 at 118 through 134. GAME repeats 126.
+### Console photos
+
+| Console | TAG A | TAG B |
+| --- | --- | --- |
+| CGB B | 1000009722 | 1000009723 |
+| CGB C | 1797386618062 | 1797386624211 |
+| CGB D | 1797386683629 | 1797386690457 |
+| GBA | 1000009720 | 1000009721 |
+
+The cartridge readback matched the measurement hash above. The title counts match across all four consoles. The [pictures](../tests/ppu/oam_dma_obj_tile_fetch/#tag-01) differ. In particular, both CGB repeats at B 122 show four small strokes, while the GBA shows two short solid marks. The photos do not establish serial output or flicker.
+
+### Emulator comparison
+
+All [18 settings](#emulator-results) gave `TAG 01 00 05 05 07 07` on the measurement and `PASS TIME TAG` on the verifier. The table describes the two sprites beside each label below CTRL. The separate sprite at the far left of B is excluded.
+
+| Emulator | A | B |
+| --- | --- | --- |
+| [vibeEmu 0fb3820](https://github.com/vulcandth/vibeEmu/commit/0fb3820010c062ca9f52701b58b18b92b491bdc0), CGB | Matches CGB | Left splits at 118. Both stay solid at 122. |
+| vibeEmu 0fb3820, Advance | Matches GBA | Matches GBA |
+| SameBoy 1.0.2, all profiles | Two short solid marks | Two short solid marks |
+| Gambatte 631fcd1, both profiles | One 16-pixel bar | One 16-pixel bar |
+
+The verifier run skipped boot in vibeEmu. SameBoy used the CGB 0, CGB or Advance boot ROM as appropriate. For Gambatte we rebuilt [the BizHawk core](https://github.com/pokemon-speedrunning/gambatte-speedrun/tree/631fcd10d32d95a78dc4418fac168997ad33561a) with the common headers, the omitted HuC3 and interrupt sources, and parentheses around the type in the display copy's `sizeof` expression.
+
+On B the lead sprite uses raw X positions 11, 10, 9, 8 and 12 at 118 through 134. GAME repeats 126. In vibeEmu the pair at 122 fetches at mode 3 dots 98 and 117. The first fetch lands on a DMA write and the second one dot before another write. Retaining the previous OAM read on both dots explains why both sprites show the lead sprite's pattern. The photos establish the visible result. The internal mechanism remains an interpretation.

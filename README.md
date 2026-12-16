@@ -1,6 +1,6 @@
 # vibe-gb-tests
 
-Ten sprite and window tests for Game Boy Color. We measured each case on CGB B, C and D and on a Game Boy Advance in CGB mode.
+Eleven sprite and window tests for Game Boy Color. We measured each case on CGB B, C and D and on a Game Boy Advance in CGB mode.
 
 | Test | What it measures | Expected result |
 | --- | --- | --- |
@@ -14,8 +14,7 @@ Ten sprite and window tests for Game Boy Color. We measured each case on CGB B, 
 | [LANE 01](tests/ppu/oam_dma_obj_word_update/) | Which tile and attribute bytes does the PPU use when DMA updates a word during a sprite fetch? | `TIME PASS`. At 106 and 114 the right mark has a gap on CGB and is solid on GBA. |
 | [SCAN 01](tests/ppu/oam_dma_scan_resume/) | Which adjacent sprites survive when DMA ends partway through an OAM scan? | `TIME PASS`. Only the right dash remains at 302. Both disappear at 306. |
 | [HOLD 01](tests/ppu/oam_dma_vblank_obj_latch/) | Can a sprite fetched before VBlank affect the first line of the next frame? | `TIME PASS`. Look for a dash at the top left and `16` at 09, 0D and 10. |
-
-**Measurement in progress** · [TAG 01](tests/ppu/oam_dma_obj_tile_fetch/#tag-01) gives the last sprite position and an earlier sprite’s tile distinct marks to help explain the CGB results on BUS and MAP. It has no pass picture yet.
+| [TAG 01](tests/ppu/oam_dma_obj_tile_fetch/#tag-01) | Can a sprite reuse an earlier OAM read during DMA? | `TIME PASS` and both pictures. On page B at 122, both marks split on CGB and stay solid on GBA. |
 
 ## Choose a ROM
 
@@ -42,8 +41,9 @@ Results cover CGB and GBA unless noted. **Pass** includes any required pictures.
 | LANE | Pass | Solid at 106 and 114 on CGB. GBA passes. | Missing right marks |
 | SCAN | Pass | Neither sprite at 302 | Pass |
 | HOLD | Pass | All counts `06`, no dash | All counts `06`, no dash |
+| [TAG](dev/#tag-01) | CGB misses both splits at B 122. GBA passes. | GBA pattern on both models | One solid bar below CTRL on both pages |
 
-We used vibeEmu `e13b3f2` for the first four tests, `14216ea` for TOP 01, `4959caa` for BUS 01 and [`158f6a1`](https://github.com/vulcandth/vibeEmu/commit/158f6a11c1c30624a6f485f22ca5cdc789637559) for the last four tests. [BUS 01 results](tests/ppu/oam_dma_obj_tile_fetch/#console-results) show how all three emulators can pass the timing check while drawing different pictures. The [WX fix in PR #476](https://github.com/vulcandth/vibeEmu/pull/476) moved the WX00 block from right to left. The earlier build and SameBoy passed the timing check despite [different picture errors](dev/#window-trigger).
+We used vibeEmu `e13b3f2` for the first four tests, `14216ea` for TOP 01, `4959caa` for BUS 01 and [`158f6a1`](https://github.com/vulcandth/vibeEmu/commit/158f6a11c1c30624a6f485f22ca5cdc789637559) for MAP, LANE, SCAN and HOLD. We ran TAG on `0fb3820` from [PR #478](https://github.com/vulcandth/vibeEmu/pull/478). [BUS 01 results](tests/ppu/oam_dma_obj_tile_fetch/#console-results) show how all three emulators can pass the timing check while drawing different pictures. The [WX fix in PR #476](https://github.com/vulcandth/vibeEmu/pull/476) moved the WX00 block from right to left. The earlier build and SameBoy passed the timing check despite [different picture errors](dev/#window-trigger).
 
 We ran CGB 0/A/B/C/D/E in both vibeEmu and SameBoy. We also ran AGB0 and AGB in vibeEmu, AGB-A and Game Boy Player A in SameBoy, and the BizHawk 2.5.2 Gambatte core in CGB and AGB modes. [Exact readings and builds](dev/#emulator-results)
 
@@ -53,6 +53,6 @@ The verifier suffix `cgbBCD-agb` names the measured hardware. Our GBA falls in t
 
 With GNU Make, Python 3 and RGBDS 1.0.4, run `make -j` for ROMs in `build/`. `make check` checks headers and test data. `make verify-release` also builds and checks both ZIPs in `dist/`. [Run the ROMs separately](dev/#capture-with-sameboy) to test an emulator.
 
-Each [test directory](tests/ppu/) contains a guide, `measure.asm` and `verify.asm`. MAP shares the BUS directory and uses `source.asm` and `source_verify.asm`. [Contributing](CONTRIBUTING.md) · [Shared routines](lib/) · [Reproduction and development notes](dev/)
+Each [test directory](tests/ppu/) contains a guide, `measure.asm` and `verify.asm`. MAP and TAG share the BUS directory. Their entry points are `source.asm` and `source_verify.asm` for MAP, and `tag.asm` and `tag_verify.asm` for TAG. [Contributing](CONTRIBUTING.md) · [Shared routines](lib/) · [Reproduction and development notes](dev/)
 
 We developed these tests with AI assistance for [vibeEmu](https://github.com/vulcandth/vibeEmu) and recorded console results by hand. Explanations of the underlying hardware are interpretations. [MIT license](LICENSE)

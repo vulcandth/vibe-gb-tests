@@ -32,11 +32,17 @@ check-map_verify: build/$(map_verify).gbc
 	$(PYTHON) tools/check_dma_screen.py MAP
 
 tag_rom := oam_dma_obj_fetch_latch_measure-v1-cgb-agb
-ROMS += $(tag_rom).gbc
+tag_verify := oam_dma_obj_fetch_latch_verify-v1-cgbBCD-agb
+ROMS += $(tag_rom).gbc $(tag_verify).gbc
 CHECKS += check-tag
 build/$(tag_rom).o: SOURCE := $(fetch_dir)/tag.asm
 build/$(tag_rom).o: $(fetch_dir)/tag.asm build/font.bin
 build/$(tag_rom).gbc: HEADER := -C -m 0 -r 0 -t "OBJ TAG 01"
+build/$(tag_verify).o: SOURCE := $(fetch_dir)/tag_verify.asm
+build/$(tag_verify).o: $(fetch_dir)/tag_verify.asm build/font.bin
+build/$(tag_verify).gbc: HEADER := -C -m 0 -r 0 -t "OBJ TAG VERIFY"
 .PHONY: check-tag
-check-tag: build/$(tag_rom).gbc
+check-tag: build/$(tag_rom).gbc build/$(tag_verify).gbc
 	$(PYTHON) tools/check_header.py $< "OBJ TAG 01"
+	$(PYTHON) tools/check_header.py build/$(tag_verify).gbc "OBJ TAG VERIFY"
+	$(PYTHON) tools/check_dma_screen.py TAG

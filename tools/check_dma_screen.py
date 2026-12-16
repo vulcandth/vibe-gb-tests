@@ -17,6 +17,12 @@ CASES = {
     "HOLD": ("vblank_obj_latch", "08 09 0D 10 11", "06 06 16 16 16 06", {
         "hold": "-- -- -- -- -- --",
     }),
+    "TAG": ("obj_tile_fetch", "118 122 126 130 134 GAME", "", {
+        "tag-cgb-a": "LL ES ES ES ES ES ES",
+        "tag-gba-a": "LL SS SS SS SS SS SS",
+        "tag-cgb-b": "LL DS DD SS SS SS SS",
+        "tag-gba-b": "LL SS SS SS SS SS SS",
+    }),
     "MAP": ("obj_tile_fetch", "118 122 126 130 134 GAME", "", {
         "map-cgb-a": "LL DD DS DS DD DD DS",
         "map-gba-a": "LL DD SD SS DS DD SS",
@@ -36,25 +42,31 @@ def markers(frame, x, y, pair):
 def screen(test, page):
     _, labels, counts, pairs = CASES[test]
     frame = Screen()
-    is_map = page.startswith("map-")
-    frame.text(0 if is_map else 8, "TIME PASS", x=8 if is_map else 16)
-    if is_map:
+    two_pages = test in ("MAP", "TAG")
+    frame.text(0 if two_pages else 8, "TIME PASS", x=8 if two_pages else 16)
+    if two_pages:
         frame.text(120, page[-1].upper(), x=0)
     elif page == "hold":
         markers(frame, 1, 0, "L")
     elif page == "scan":
         markers(frame, 0, 19, "-L")
+    if page.startswith("tag-") and page.endswith("-b"):
+        # X on screen is the OAM coordinate minus eight. GAME repeats 126.
+        for i, x in enumerate((3, 3, 2, 1, 0, 4)):
+            for y in (20, 28):
+                markers(frame, x, y + 16*i, "D")
+        markers(frame, 1, 129, "D")
     for i, (label, pair) in enumerate(zip(["CTRL"] + labels.split(), pairs[page].split(), strict=True)):
         if label == "GAME":
             frame.text(120, label, x=88)
             markers(frame, 64, 129, pair)
             continue
-        y = (16 if is_map else 32) + 16*i
-        frame.text(y, label, x=88 if is_map else 40)
-        if not is_map:
+        y = (16 if two_pages else 32) + 16*i
+        frame.text(y, label, x=88 if two_pages else 40)
+        if not two_pages:
             frame.text(y, counts.split()[i], x=120)
         for offset in (4, 12):
-            markers(frame, 64 if is_map else 0, y + offset, pair)
+            markers(frame, 64 if two_pages else 0, y + offset, pair)
     return frame
 
 

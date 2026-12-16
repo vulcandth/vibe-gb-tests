@@ -234,6 +234,56 @@
       "expected": null
     },
     {
+      "id": "ppu/oam_dma_obj_fetch_latch/verify",
+      "role": "verify",
+      "subsystem": "ppu",
+      "tags": [
+        "dma",
+        "oam",
+        "stat"
+      ],
+      "revision": 1,
+      "rom": "oam_dma_obj_fetch_latch_verify-v1-cgbBCD-agb.gbc",
+      "guide": "tests/ppu/oam_dma_obj_tile_fetch/README.md",
+      "hardware_mode": "CGB",
+      "runnable_models": [
+        "CGB",
+        "GBA"
+      ],
+      "verified_profiles": [
+        "CGB B",
+        "CGB C",
+        "CGB D",
+        "GBA (which.gb CPU AGB 0/A/A E group)"
+      ],
+      "protocol": "ascii-line",
+      "result": "serial-and-framebuffer",
+      "completion": "One LF-terminated verdict, C200=A5, then two displayed frames. Capture A. Hold Right for three frames and release for three, then capture B.",
+      "timeout_seconds": 15,
+      "expected": {
+        "CGB": {
+          "serial": "PASS TIME TAG",
+          "framebuffer": "tests/ppu/oam_dma_obj_tile_fetch/reference/verify-tag-cgb-a.png",
+          "steps": [
+            {
+              "press": "Right",
+              "framebuffer": "tests/ppu/oam_dma_obj_tile_fetch/reference/verify-tag-cgb-b.png"
+            }
+          ]
+        },
+        "GBA": {
+          "serial": "PASS TIME TAG",
+          "framebuffer": "tests/ppu/oam_dma_obj_tile_fetch/reference/verify-tag-gba-a.png",
+          "steps": [
+            {
+              "press": "Right",
+              "framebuffer": "tests/ppu/oam_dma_obj_tile_fetch/reference/verify-tag-gba-b.png"
+            }
+          ]
+        }
+      }
+    },
+    {
       "id": "ppu/oam_dma_release_sprite_selection/verify",
       "role": "verify",
       "subsystem": "ppu",

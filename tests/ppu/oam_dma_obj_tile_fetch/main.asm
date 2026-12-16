@@ -307,6 +307,14 @@ CheckTiming:
     and a
     ret nz
     ld hl,wCounts
+IF DEF(TAG_PROBE)
+    ; The leading sprite on page B extends mode 3 in both sweeps.
+    FOR count, 0, 4
+        ld a,[hli]
+        cp 5 + 2 * (count >= 2)
+        ret nz
+    ENDR
+ELSE
     ld b,4
 .loop:
     ld a,[hli]
@@ -314,6 +322,7 @@ CheckTiming:
     ret nz
     dec b
     jr nz,.loop
+ENDC
     ret
 
 Report:
@@ -329,7 +338,10 @@ Report:
     and a
     jr nz,.send
     ret
-IF DEF(SOURCE_PROBE)
+IF DEF(TAG_PROBE)
+PassLine: db "PASS TIME TAG",10,0
+FailLine: db "FAIL TIME TAG",10,0
+ELIF DEF(SOURCE_PROBE)
 PassLine: db "PASS TIME MAP",10,0
 FailLine: db "FAIL TIME MAP",10,0
 ELSE
